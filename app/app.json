@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "雪原防線",
+    "slug": "snowline-rts",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./assets/icon.png",
+    "scheme": "snowline",
+    "userInterfaceStyle": "dark",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#16202b" },
+    "android": {
+      "package": "com.laotuo.snowline",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#16202b" }
+    },
+    "plugins": [
+      ["expo-build-properties", { "android": { "kotlinVersion": "1.9.25" } }],
+      "./plugins/withReleaseSigning"
+    ]
+  }
+}

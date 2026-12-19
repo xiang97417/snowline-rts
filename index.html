@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>雪原防線</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#10161d;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#eef4f8}
+  #app{display:flex;flex-direction:column;height:100dvh}
+  #topbar{min-height:54px;background:#16202b;border-bottom:2px solid #2b3d4f;display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+  #topbar .title{font-weight:800;font-size:17px;letter-spacing:1px;white-space:nowrap}
+  .stat{background:#0e151e;border:1px solid #33475e;border-radius:8px;padding:4px 8px;font-size:13px;white-space:nowrap}
+  .stat b{color:#ffd76a}
+  #capwrap{flex:1;min-width:90px}
+  #capbar{height:10px;background:#0e151e;border:1px solid #33475e;border-radius:6px;overflow:hidden}
+  #capfill{height:100%;width:0%;background:linear-gradient(90deg,#3fa7ff,#7ee2a8);transition:width .3s}
+  #caplabel{font-size:11px;color:#b9cbdd;text-align:center}
+  #stage{position:relative;flex:1;min-height:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none;background:#dfe9ef}
+  #hint{position:absolute;left:8px;top:8px;background:rgba(10,18,26,.78);border:1px solid #3a5068;border-radius:10px;padding:6px 10px;font-size:13px;max-width:78%;pointer-events:none;line-height:1.45}
+  #banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(10,18,26,.85);border:2px solid #ffd76a;color:#ffe9a8;border-radius:12px;padding:10px 18px;font-size:20px;font-weight:800;display:none;pointer-events:none;white-space:nowrap}
+  #bottombar{background:#16202b;border-top:2px solid #2b3d4f;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .row{display:flex;gap:6px;margin-bottom:6px}
+  .row:last-child{margin-bottom:0}
+  button{flex:1;min-height:46px;border:1px solid #3a5068;background:#223447;color:#eef4f8;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;padding:4px 2px}
+  button:active{background:#2e4a66}
+  button.sel{background:#8a6d1f;border-color:#ffd76a;color:#fff3cf}
+  button.armed{background:#8c2f2f;border-color:#ff9a8a;color:#ffe3dd}
+  button:disabled{opacity:.45}
+  button small{display:block;font-size:11px;font-weight:400;color:#b9cbdd}
+  #overlay{position:absolute;inset:0;background:rgba(8,14,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+  #panel{background:#16202b;border:2px solid #3a5068;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #panel h1{margin:0 0 6px;font-size:30px;letter-spacing:3px}
+  #panel p{margin:6px 0;color:#c6d6e4;font-size:15px;line-height:1.6;text-align:left}
+  #panel .diff{display:flex;gap:8px;margin:14px 0}
+  #startbtn{background:#8a6d1f;border-color:#ffd76a;font-size:19px;min-height:54px;width:100%}
+  #wins{color:#ffd76a;font-size:14px}
+  .maprow button{min-height:40px;font-size:13px;padding:2px 0}
+  .maprow .maplabel{flex:0 0 auto;align-self:center;font-size:13px;color:#b9cbdd;padding:0 2px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="title">雪原防線</div>
+    <div class="stat">我方 <b id="allyCount">0</b></div>
+    <div class="stat">敵方 <b id="enemyCount">0</b></div>
+    <div id="capwrap"><div id="capbar"><div id="capfill"></div></div><div id="caplabel">據點佔領 0%</div></div>
+    <div class="stat">🗺 <b id="mapName">隨機地圖</b></div>
+    <div class="stat" id="selInfo">未選部隊</div>
+  </div>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="hint">點部隊選取，點地面移動，點敵人攻擊。拖曳移地圖，雙指縮放。</div>
+    <div id="banner"></div>
+    <div id="overlay">
+      <div id="panel">
+        <h1>雪原防線</h1>
+        <p>你只下命令，士兵自己找掩體打仗。</p>
+        <p>🎯 攻下右邊據點，或全滅敵軍。<br>
+           🪖 壕溝、沙包、樹、廢車、建築旁邊都減傷。<br>
+           ✚ 醫護兵會自動救倒地傷兵。<br>
+           💥 砲擊按下去，再點地圖落點。</p>
+        <div class="diff">
+          <button data-diff="easy">簡單</button>
+          <button data-diff="normal" class="sel">普通</button>
+          <button data-diff="hard">困難</button>
+        </div>
+        <button id="startbtn">開始作戰</button>
+        <p id="wins" style="text-align:center"></p>
+      </div>
+    </div>
+  </div>
+  <div id="bottombar">
+    <div class="row" id="squadRow">
+      <button data-squad="s1">一班<small>步兵</small></button>
+      <button data-squad="s2">二班<small>步兵</small></button>
+      <button data-squad="medic">醫護班<small>救傷兵</small></button>
+      <button data-squad="tank">戰車<small>重砲</small></button>
+      <button data-squad="all">全部<small>全軍</small></button>
+    </div>
+    <div class="row">
+      <button id="artyBtn">💥 砲擊<small id="artyCd">就緒</small></button>
+      <button id="pauseBtn">⏸ 暫停</button>
+      <button id="speedBtn">⏩ 1x</button>
+      <button id="zoomOut">－</button>
+      <button id="zoomIn">＋</button>
+      <button id="muteBtn">🔊</button>
+      <button id="restartBtn">↻ 重開</button>
+    </div>
+    <div class="row maprow" id="mapRow">
+      <span class="maplabel">地圖</span>
+      <button data-map="random">隨機</button>
+      <button data-map="snow">雪原</button>
+      <button data-map="village">村莊</button>
+      <button data-map="forest">森林</button>
+      <button data-map="river">河岸</button>
+      <button data-map="desert">荒漠</button>
+      <button id="newMapBtn">🎲 換地圖</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* 雪原防線：原創俯視 RTS。命令由玩家下，士兵自動找掩體、射擊、救援。 */
+const WORLD = { w: 1700, h: 1050 };
+const canvas = document.getElementById("game");
+let ctx = null;
+try { ctx = canvas.getContext("2d"); } catch (e) { ctx = null; }
+if (!ctx) { // jsdom 等無 canvas 環境的空實作，讓邏輯可被自動檢查
+  ctx = new Proxy({}, { get: (t, p) => (p in t ? t[p] : function () {}), set: (t, p, v) => (t[p] = v, true) });
+}
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* ---------- 存檔（壞掉也不影響遊戲） ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("snowline-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("snowline-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- 音效（WebAudio 合成） ---------- */
+let audioCtx = null, muted = !!store.get("muted", false), lastShotSound = 0;
+function ensureAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+function noiseBurst(dur, freq, gain) {
+  if (muted || !audioCtx) return;
+  const n = Math.floor(audioCtx.sampleRate * dur);
+  const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq;
+  const g = audioCtx.createGain(); g.gain.value = gain;
+  src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start();
+}
+function sndShot() { const t = performance.now(); if (t - lastShotSound < 90) return; lastShotSound = t; noiseBurst(0.07, 2400, 0.10); }
+function sndBoom() { noiseBurst(0.5, 320, 0.35); }
+
+/* ---------- 地圖物件：多種隨機地圖（seed 可重現） ---------- */
+let covers = [];   // {kind,x,y,w,h,r,slots:[{x,y}],block}
+let snowDots = [], craters = [];
+let rivers = [], bridges = [];   // 河流與橋（河岸地圖）
+let mapInfo = null;              // {type,name,seed,objective,allySpawns,enemySpawns,ground,dot}
+const MAP_TYPES = {
+  snow:    { name: "雪原壕溝", ground: "#e6eef3", dot: "#cfdde6", trench: 6, sandbag: 4, house: 4,  wreck: 4, tree: 12 },
+  village: { name: "村莊巷戰", ground: "#d8d2c2", dot: "#bdb49c", trench: 2, sandbag: 6, house: 11, wreck: 5, tree: 5 },
+  forest:  { name: "森林伏擊", ground: "#cfe0c8", dot: "#a9c49a", trench: 3, sandbag: 3, house: 2,  wreck: 3, tree: 42 },
+  river:   { name: "河岸橋樑", ground: "#dde8d8", dot: "#bccbb2", trench: 4, sandbag: 5, house: 3,  wreck: 4, tree: 14 },
+  desert:  { name: "荒漠廢車場", ground: "#e8d9b0", dot: "#d3bd82", trench: 3, sandbag: 5, house: 3,  wreck: 13, tree: 4 }
+};
+const MAP_KEYS = Object.keys(MAP_TYPES);
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+let mapChoice = store.get("mapChoice", "random");
+if (mapChoice !== "random" && !MAP_TYPES[mapChoice]) mapChoice = "random";
+let lastMapType = null;
+
+function buildMap(type, seed) {
+  if (!MAP_TYPES[type]) type = MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)];
+  if (seed === undefined || seed === null) seed = Math.floor(Math.random() * 1e9);
+  const rng = mulberry32(seed);
+  const R = (a, b) => a + rng() * (b - a);
+  const RI = (a, b) => Math.floor(R(a, b + 1));
+  const cfg = MAP_TYPES[type];
+  covers = []; craters = []; rivers = []; bridges = [];
+
+  // 據點在右、我方出生在左，距離拉開
+  const objective = { x: Math.round(R(1360, 1500)), y: Math.round(R(380, 670)), r: 150 };
+  const allySpawns = [
+    { x: Math.round(R(230, 360)), y: Math.round(R(240, 400)) },
+    { x: Math.round(R(230, 360)), y: Math.round(R(650, 810)) },
+    { x: Math.round(R(190, 300)), y: Math.round(R(460, 590)) },
+    { x: Math.round(R(260, 380)), y: Math.round(R(560, 680)) } // 戰車
+  ];
+  const enemySpawns = [
+    { x: objective.x - RI(60, 130), y: objective.y - RI(90, 150) },
+    { x: objective.x - RI(60, 130), y: objective.y + RI(90, 150) },
+    { x: Math.min(WORLD.w - 120, objective.x + RI(90, 150)), y: Math.max(130, objective.y - RI(200, 300)) },
+    { x: Math.min(WORLD.w - 120, objective.x + RI(90, 150)), y: Math.min(WORLD.h - 130, objective.y + RI(200, 300)) }
+  ];
+  const enemyTank = { x: Math.min(WORLD.w - 110, objective.x + RI(40, 110)), y: objective.y + RI(-40, 40) };
+
+  // 河流（河岸地圖）：縱向河道 + 兩座橋
+  let river = null;
+  if (type === "river") {
+    const rx = Math.round(R(740, 900)), rw = RI(110, 150);
+    river = { x: rx, y: 0, w: rw, h: WORLD.h };
+    rivers.push(river);
+    const b1 = Math.round(R(200, 360)), b2 = Math.round(R(660, 840));
+    bridges.push({ x: rx - 14, y: b1, w: rw + 28, h: 92 });
+    bridges.push({ x: rx - 14, y: b2, w: rw + 28, h: 92 });
+  }
+
+  const placed = []; // 已放物件的矩形，避免重疊
+  const zones = [...allySpawns, ...enemySpawns, enemyTank].map(p => ({ x: p.x - 95, y: p.y - 85, w: 190, h: 170 }));
+  zones.push({ x: objective.x - 70, y: objective.y - 70, w: 140, h: 140 }); // 據點中心留空
+  const overlap = (a, b, pad) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
+  function tryPlace(w, h, xRange, yRange, pad) {
+    for (let i = 0; i < 60; i++) {
+      const x = Math.round(R(xRange[0], xRange[1])), y = Math.round(R(yRange[0], yRange[1]));
+      const rect = { x, y, w, h };
+      if (x < 40 || y < 40 || x + w > WORLD.w - 40 || y + h > WORLD.h - 40) continue;
+      if (river && overlap(rect, river, 26)) continue;
+      if (zones.some(z => overlap(rect, z, 6))) continue;
+      if (placed.some(z => overlap(rect, z, pad))) continue;
+      placed.push(rect);
+      return rect;
+    }
+    return null;
+  }
+
+  const trench = (x, y, w, h) => {
+    const slots = [];
+    for (let i = 0; i < Math.floor(w / 34); i++) slots.push({ x: x + 22 + i * 34, y: y + h / 2 });
+    covers.push({ kind: "trench", x, y, w, h, slots, block: false, mult: 0.42 });
+  };
+  const sandbag = (x, y, horiz) => {
+    const slots = [];
+    for (let i = -2; i <= 2; i++) slots.push(horiz ? { x: x + i * 26, y: y + 36 } : { x: x + 36, y: y + i * 26 });
+    covers.push({ kind: "sandbag", x, y, w: horiz ? 130 : 22, h: horiz ? 22 : 130, slots, block: false, mult: 0.5 }); // 沙包可跨越，只當掩體
+  };
+  const tree = (x, y) => covers.push({ kind: "tree", x, y, r: 20, slots: [{ x: x - 36, y }, { x: x + 36, y }, { x, y: y + 36 }, { x, y: y - 36 }], block: true, mult: 0.62 });
+  const wreck = (x, y, ang) => covers.push({ kind: "wreck", x, y, w: 86, h: 40, ang, slots: [{ x: x - 30, y: y + 34 }, { x, y: y + 34 }, { x: x + 30, y: y + 34 }, { x, y: y - 34 }], block: true, mult: 0.5 });
+  const house = (x, y, w, h) => {
+    const slots = [];
+    for (let i = 0; i < Math.floor(w / 36); i++) slots.push({ x: x + 24 + i * 36, y: y + h + 18 });
+    for (let i = 0; i < Math.floor(h / 36); i++) slots.push({ x: x - 18, y: y + 24 + i * 36 });
+    covers.push({ kind: "house", x, y, w, h, slots, block: true, mult: 0.45 });
+  };
+
+  // 據點周圍先放掩體（壕溝+沙包），守軍有地方站
+  const guardTrench = tryPlace(300, 42, [objective.x - 330, objective.x - 260], [objective.y - 170, objective.y - 120], 10)
+    || { x: objective.x - 300, y: objective.y - 150, w: 300, h: 42 };
+  trench(guardTrench.x, guardTrench.y, 300, 42);
+  const guardTrench2 = tryPlace(260, 42, [objective.x - 300, objective.x - 230], [objective.y + 110, objective.y + 160], 10)
+    || { x: objective.x - 270, y: objective.y + 130, w: 260, h: 42 };
+  trench(guardTrench2.x, guardTrench2.y, 260, 42);
+  // 我方出生附近壕溝
+  const homeTrench = tryPlace(280, 42, [180, 320], [allySpawns[0].y - 90, allySpawns[0].y - 40], 10);
+  if (homeTrench) trench(homeTrench.x, homeTrench.y, 280, 42);
+
+  for (let i = 0; i < cfg.trench; i++) {
+    const w = RI(220, 340), r = tryPlace(w, 42, [120, WORLD.w - 120 - w], [90, WORLD.h - 150], 26);
+    if (r) trench(r.x, r.y, w, 42);
+  }
+  for (let i = 0; i < cfg.house; i++) {
+    const w = RI(130, 200), h = RI(100, 150);
+    const r = tryPlace(w, h, [90, WORLD.w - 90 - w], [70, WORLD.h - 70 - h], 30);
+    if (r) house(r.x, r.y, w, h);
+  }
+  for (let i = 0; i < cfg.sandbag; i++) {
+    const horiz = rng() < 0.5, w = horiz ? 130 : 22, h = horiz ? 22 : 130;
+    const r = tryPlace(w, h, [110, WORLD.w - 110 - w], [90, WORLD.h - 90 - h], 22);
+    if (r) sandbag(r.x, r.y, horiz);
+  }
+  for (let i = 0; i < cfg.wreck; i++) {
+    const r = tryPlace(86, 64, [110, WORLD.w - 200], [90, WORLD.h - 170], 24);
+    if (r) wreck(r.x + 43, r.y + 32, R(-0.9, 0.9));
+  }
+  for (let i = 0; i < cfg.tree; i++) {
+    const r = tryPlace(44, 44, [70, WORLD.w - 120], [70, WORLD.h - 120], type === "forest" ? 4 : 16);
+    if (r) tree(r.x + 22, r.y + 22);
+  }
+  snowDots = [];
+  for (let i = 0; i < 700; i++) snowDots.push({ x: R(0, WORLD.w), y: R(0, WORLD.h), r: R(1, 3.4), a: R(0.15, 0.5) });
+
+  mapInfo = { type, name: cfg.name, seed, objective, allySpawns, enemySpawns, enemyTank, ground: cfg.ground, dot: cfg.dot };
+  lastMapType = type;
+  return mapInfo;
+}
+function pickMapType() {
+  if (mapChoice !== "random" && MAP_TYPES[mapChoice]) return mapChoice;
+  let t;
+  do { t = MAP_KEYS[Math.floor(Math.random() * MAP_KEYS.length)]; } while (t === lastMapType && MAP_KEYS.length > 1);
+  return t;
+}
+function inRiver(p) {
+  return rivers.some(r => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h)
+    && !bridges.some(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+}
+function coverMultAt(u) {
+  let m = 1;
+  for (const c of covers) {
+    if (c.kind === "trench") {
+      if (u.x > c.x && u.x < c.x + c.w && u.y > c.y - 6 && u.y < c.y + c.h + 6) m = Math.min(m, c.mult);
+    } else if (dist(u, c) < 52 || (c.slots || []).some(s => Math.hypot(u.x - s.x, u.y - s.y) < 26)) {
+      m = Math.min(m, c.mult);
+    }
+  }
+  return m;
+}
+function nearestCoverSlot(p, maxD) {
+  let best = null, bd = maxD;
+  for (const c of covers) for (const s of (c.slots || [])) {
+    const d = Math.hypot(p.x - s.x, p.y - s.y);
+    if (d < bd && !slotTaken(s)) { bd = d; best = s; }
+  }
+  return best;
+}
+function slotTaken(s) {
+  return G.units.some(u => u.alive && u.state !== "down" && u.dest && Math.hypot(u.dest.x - s.x, u.dest.y - s.y) < 14);
+}
+
+/* ---------- 遊戲狀態 ---------- */
+const DIFF = {
+  easy:   { enemySquads: 2, enemyHp: 0.8, enemyDmg: 0.7, label: "簡單" },
+  normal: { enemySquads: 3, enemyHp: 1.0, enemyDmg: 1.0, label: "普通" },
+  hard:   { enemySquads: 4, enemyHp: 1.25, enemyDmg: 1.3, label: "困難" }
+};
+let G = null;
+let uid = 1;
+function makeUnit(team, squad, kind, x, y) {
+  const base = kind === "tank"
+    ? { hp: 520, speed: 62, range: 390, dmg: 70, cd: 2.6, r: 26 }
+    : kind === "medic"
+    ? { hp: 90, speed: 96, range: 210, dmg: 6, cd: 0.9, r: 11 }
+    : { hp: 100, speed: 92, range: 265, dmg: 11, cd: 0.75, r: 11 };
+  const u = Object.assign({}, base, {
+    id: uid++, team, squad, kind, x, y, maxHp: base.hp,
+    alive: true, state: "idle", dest: null, focus: null,
+    cool: rand(0, 0.5), angle: team === "ally" ? 0 : Math.PI,
+    bleed: 0, healTarget: null, healT: 0, turret: team === "ally" ? 0 : Math.PI,
+    orderPoint: null
+  });
+  if (team === "enemy") { u.hp = u.maxHp = Math.round(base.hp * DIFF[G.difficulty].enemyHp); }
+  return u;
+}
+function spawnSquad(team, squad, cx, cy, n, withMedic) {
+  for (let i = 0; i < n; i++) {
+    const kind = withMedic && i === 0 ? "medic" : "rifle";
+    G.units.push(makeUnit(team, squad, kind, cx + (i % 3) * 34 - 34, cy + Math.floor(i / 3) * 36 - 18));
+  }
+}
+function startGame(difficulty, mapType, seed) {
+  buildMap(mapType || pickMapType(), seed);
+  uid = 1;
+  G = {
+    difficulty: difficulty || G?.difficulty || store.get("difficulty", "normal"),
+    units: [], tracers: [], shells: [], booms: [], particles: [],
+    cam: { x: 0, y: 0, zoom: 0.62 },
+    selected: "s1", artyArmed: false, artyCd: 0, artyQueue: [],
+    capture: 0, over: false, result: null, paused: false, speed: 1,
+    time: 0, enemyThink: 0, started: true
+  };
+  if (!DIFF[G.difficulty]) G.difficulty = "normal";
+  store.set("difficulty", G.difficulty);
+  const A = mapInfo.allySpawns, E = mapInfo.enemySpawns;
+  spawnSquad("ally", "s1", A[0].x, A[0].y, 6, false);
+  spawnSquad("ally", "s2", A[1].x, A[1].y, 6, false);
+  spawnSquad("ally", "medic", A[2].x, A[2].y, 3, true);
+  G.units.push(makeUnit("ally", "tank", "tank", A[3].x, A[3].y));
+  for (let i = 0; i < DIFF[G.difficulty].enemySquads; i++)
+    spawnSquad("enemy", "e" + (i + 1), E[i].x, E[i].y, 6, i === 0);
+  G.units.push(makeUnit("enemy", "etank", "tank", mapInfo.enemyTank.x, mapInfo.enemyTank.y));
+  G.objective = mapInfo.objective;
+  G.mapName = mapInfo.name; G.mapType = mapInfo.type; G.mapSeed = mapInfo.seed;
+  // 初始就近進掩體
+  for (const u of G.units) if (u.kind !== "tank") {
+    const s = nearestCoverSlot(u, 190);
+    if (s) u.dest = { x: s.x, y: s.y };
+  }
+  updateSquadButtons(); updateHUD();
+  showBanner("🗺 " + mapInfo.name + " · 攻下據點！", 1800);
+  return G;
+}
+function aliveUnits(team) { return G.units.filter(u => u.team === team && u.alive && u.state !== "down"); }
+function squadUnits(squad) {
+  if (squad === "all") return G.units.filter(u => u.team === "ally" && u.alive && u.state !== "down");
+  return G.units.filter(u => u.team === "ally" && u.squad === squad && u.alive && u.state !== "down");
+}
+
+/* ---------- 命令 ---------- */
+function selectSquad(s) { G.selected = s; G.artyArmed = false; updateSquadButtons(); updateHUD(); }
+function orderMove(squad, p) {
+  const units = squadUnits(squad);
+  units.forEach((u, i) => {
+    u.focus = null; u.healTarget = null;
+    const off = { x: (i % 4 - 1.5) * 36, y: (Math.floor(i / 4) - 0.5) * 38 };
+    const want = { x: clamp(p.x + off.x, 30, WORLD.w - 30), y: clamp(p.y + off.y, 30, WORLD.h - 30) };
+    if (u.kind === "tank") { u.dest = want; }
+    else {
+      const slot = nearestCoverSlot(want, 150);
+      u.dest = slot ? { x: slot.x, y: slot.y } : want;
+    }
+    u.orderPoint = { x: p.x, y: p.y };
+    u.state = "move";
+  });
+  spawnMarker(p.x, p.y, "#7ee2a8");
+  return units.length;
+}
+function orderAttack(squad, target) {
+  const units = squadUnits(squad);
+  units.forEach(u => { u.focus = target; u.healTarget = null; u.state = "attack"; });
+  spawnMarker(target.x, target.y, "#ff8a7a");
+  return units.length;
+}
+function fireArtilleryAt(p) {
+  if (G.artyCd > 0 || G.over) return false;
+  G.artyCd = 25; G.artyArmed = false;
+  for (let i = 0; i < 3; i++)
+    G.artyQueue.push({ x: p.x + rand(-55, 55), y: p.y + rand(-55, 55), t: 0.7 + i * 0.55 });
+  spawnMarker(p.x, p.y, "#ffd76a");
+  updateHUD();
+  return true;
+}
+function spawnMarker(x, y, color) { G.particles.push({ kind: "marker", x, y, color, t: 0, life: 0.9 }); }
+
+/* ---------- 戰鬥 ---------- */
+function damageUnit(u, dmg, from) {
+  if (!u.alive || u.state === "down") return;
+  const mult = u.kind === "tank" ? 1 : coverMultAt(u);
+  u.hp -= dmg * mult;
+  G.particles.push({ kind: "hit", x: u.x + rand(-6, 6), y: u.y - 8, t: 0, life: 0.35 });
+  if (u.hp <= 0) {
+    if (u.kind !== "tank" && Math.random() < 0.55) {
+      u.state = "down"; u.hp = 1; u.bleed = 50; u.dest = null; u.focus = null;
+    } else {
+      u.alive = false; u.state = "dead"; u.hp = 0;
+      if (u.kind === "tank") explode(u.x, u.y, 70, 0, null);
+    }
+  }
+}
+function explode(x, y, radius, dmg, team) {
+  G.booms.push({ x, y, r: 8, maxR: radius, t: 0, life: 0.55 });
+  craters.push({ x, y, r: radius * 0.55 });
+  for (let i = 0; i < 22; i++)
+    G.particles.push({ kind: "spark", x, y, vx: rand(-190, 190), vy: rand(-190, 190), t: 0, life: rand(0.3, 0.8) });
+  sndBoom();
+  if (dmg > 0) for (const u of G.units) {
+    if (!u.alive || u.state === "down") continue;
+    if (team && u.team === team) continue;
+    const d = Math.hypot(u.x - x, u.y - y);
+    if (d < radius + u.r) damageUnit(u, dmg * (1 - d / (radius + u.r) * 0.65), null);
+  }
+}
+function nearestEnemy(u, maxD) {
+  let best = null, bd = maxD;
+  for (const e of G.units) {
+    if (e.team === u.team || !e.alive || e.state === "down") continue;
+    const d = dist(u, e);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function blockedAt(u, x, y) {
+  for (const c of covers) {
+    if (!c.block) continue;
+    if (c.kind === "tree") {
+      if (Math.hypot(x - c.x, y - c.y) < c.r + u.r - 2) return c;
+    } else {
+      const hw = c.w / 2 + u.r * 0.7, hh = c.h / 2 + u.r * 0.7;
+      const cx = c.kind === "house" || c.kind === "sandbag" ? c.x + c.w / 2 : c.x;
+      const cy = c.kind === "house" || c.kind === "sandbag" ? c.y + c.h / 2 : c.y;
+      if (Math.abs(x - cx) < hw - 2 && Math.abs(y - cy) < hh - 2) return c;
+    }
+  }
+  return null;
+}
+function blockDepth(u, x, y) {
+  let depth = 0;
+  for (const c of covers) {
+    if (!c.block) continue;
+    if (c.kind === "tree") depth = Math.max(depth, c.r + u.r - Math.hypot(x - c.x, y - c.y));
+    else {
+      const hw = c.w / 2 + u.r * 0.7, hh = c.h / 2 + u.r * 0.7;
+      const cx = c.kind === "house" || c.kind === "sandbag" ? c.x + c.w / 2 : c.x;
+      const cy = c.kind === "house" || c.kind === "sandbag" ? c.y + c.h / 2 : c.y;
+      if (Math.abs(x - cx) < hw && Math.abs(y - cy) < hh)
+        depth = Math.max(depth, Math.min(hw - Math.abs(x - cx), hh - Math.abs(y - cy)));
+    }
+  }
+  return depth;
+}
+/* 格子 A* 尋路：繞建築/廢車/樹，河道高成本（優先走橋） */
+const CELL = 34, COLS = Math.ceil(WORLD.w / CELL), ROWS = Math.ceil(WORLD.h / CELL);
+function findPath(u, dest) {
+  const sc = { x: clamp(Math.floor(u.x / CELL), 0, COLS - 1), y: clamp(Math.floor(u.y / CELL), 0, ROWS - 1) };
+  const gc = { x: clamp(Math.floor(dest.x / CELL), 0, COLS - 1), y: clamp(Math.floor(dest.y / CELL), 0, ROWS - 1) };
+  if (sc.x === gc.x && sc.y === gc.y) return [{ x: dest.x, y: dest.y }];
+  const idx = (x, y) => y * COLS + x;
+  const blockedCell = (x, y) => {
+    if (x === sc.x && y === sc.y) return false;
+    if (x === gc.x && y === gc.y) return false;
+    return !!blockedAt(u, x * CELL + CELL / 2, y * CELL + CELL / 2);
+  };
+  const cellCost = (x, y) => {
+    const p = { x: x * CELL + CELL / 2, y: y * CELL + CELL / 2 };
+    return inRiver(p) ? (u.kind === "tank" ? 22 : 9) : 1;
+  };
+  const open = [sc], came = new Map(), gScore = new Map([[idx(sc.x, sc.y), 0]]);
+  const h = (x, y) => Math.hypot(x - gc.x, y - gc.y);
+  const fScore = new Map([[idx(sc.x, sc.y), h(sc.x, sc.y)]]);
+  const closed = new Set();
+  let guard = 0;
+  while (open.length && guard++ < 4000) {
+    let bi = 0;
+    for (let i = 1; i < open.length; i++)
+      if ((fScore.get(idx(open[i].x, open[i].y)) ?? 1e9) < (fScore.get(idx(open[bi].x, open[bi].y)) ?? 1e9)) bi = i;
+    const cur = open.splice(bi, 1)[0];
+    if (cur.x === gc.x && cur.y === gc.y) {
+      const path = [];
+      let k = idx(cur.x, cur.y), node = cur;
+      while (node) {
+        path.unshift({ x: node.x * CELL + CELL / 2, y: node.y * CELL + CELL / 2 });
+        node = came.get(k); k = node ? idx(node.x, node.y) : -1;
+      }
+      path.push({ x: dest.x, y: dest.y });
+      return path.slice(1);
+    }
+    closed.add(idx(cur.x, cur.y));
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = cur.x + dx, ny = cur.y + dy;
+      if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) continue;
+      if (blockedCell(nx, ny) || closed.has(idx(nx, ny))) continue;
+      if (dx && dy && (blockedCell(cur.x + dx, cur.y) || blockedCell(cur.x, cur.y + dy))) continue;
+      const g = (gScore.get(idx(cur.x, cur.y)) ?? 1e9) + Math.hypot(dx, dy) * cellCost(nx, ny);
+      if (g < (gScore.get(idx(nx, ny)) ?? 1e9)) {
+        came.set(idx(nx, ny), cur);
+        gScore.set(idx(nx, ny), g);
+        fScore.set(idx(nx, ny), g + h(nx, ny));
+        if (!open.some(o => o.x === nx && o.y === ny)) open.push({ x: nx, y: ny });
+      }
+    }
+  }
+  return [{ x: dest.x, y: dest.y }]; // 找不到路就直走（涉水/擠過去）
+}
+function moveToward(u, p, dt, stopAt) {
+  if (Math.hypot(p.x - u.x, p.y - u.y) <= Math.max(stopAt || 4, 16)) { u._path = null; return true; }
+  if (!u._path || !u._pathDest || Math.hypot(p.x - u._pathDest.x, p.y - u._pathDest.y) > 70) {
+    u._path = findPath(u, p);
+    u._pathDest = { x: p.x, y: p.y };
+  }
+  const los = q => {
+    const dd = Math.hypot(q.x - u.x, q.y - u.y), n = Math.max(1, Math.ceil(dd / 14));
+    for (let i = 1; i < n; i++)
+      if (blockedAt(u, u.x + (q.x - u.x) * i / n, u.y + (q.y - u.y) * i / n)) return false;
+    return true;
+  };
+  while (u._path.length > 1 && Math.hypot(u._path[0].x - u.x, u._path[0].y - u.y) < 22
+         && (Math.hypot(u._path[0].x - u.x, u._path[0].y - u.y) < 7 || los(u._path[1]))) u._path.shift();
+  const target = u._path[0] || p;
+  const d = Math.hypot(target.x - u.x, target.y - u.y);
+  const speedMul = inRiver(u) ? (u.kind === "tank" ? 0.3 : 0.45) : 1; // 涉水減速，橋上正常
+  const step = Math.min(d, u.speed * speedMul * dt);
+  const ang = Math.atan2(target.y - u.y, target.x - u.x);
+  const nx = u.x + Math.cos(ang) * step, ny = u.y + Math.sin(ang) * step;
+  const tryStep = (tx, ty) => {
+    if (Math.hypot(tx - u.x, ty - u.y) < 0.1) return false;
+    if (!blockedAt(u, tx, ty) || blockDepth(u, tx, ty) < blockDepth(u, u.x, u.y)) {
+      u.x = tx; u.y = ty; u.angle = ang; return true;
+    }
+    return false;
+  };
+  if (!tryStep(nx, ny) && !tryStep(nx, u.y) && !tryStep(u.x, ny)) {
+    // 沿牆滑動也走不通：往垂直方向挪一步脫困，下一幀重算路徑
+    const px = u.x + Math.cos(ang + Math.PI / 2) * step, py = u.y + Math.sin(ang + Math.PI / 2) * step;
+    if (!tryStep(px, py)) tryStep(u.x - Math.cos(ang + Math.PI / 2) * step, u.y - Math.sin(ang + Math.PI / 2) * step);
+    u._path = null;
+  }
+  // 長時間幾乎沒動（卡在障礙邊緣）：往側邊挪一步脫困並重算路徑
+  if (Math.hypot(p.x - u.x, p.y - u.y) > 40 && Math.hypot(u.x - (u._px ?? u.x), u.y - (u._py ?? u.y)) < 0.6) {
+    u._still = (u._still || 0) + dt;
+    if (u._still > 2.2) {
+      u._still = 0; u._path = null;
+      for (const a of [ang + 1.57, ang - 1.57, ang + 3.14]) {
+        const tx = u.x + Math.cos(a) * 30, ty = u.y + Math.sin(a) * 30;
+        if (!blockedAt(u, tx, ty)) { u.x = tx; u.y = ty; break; }
+      }
+    }
+  } else u._still = 0;
+  u._px = u.x; u._py = u.y;
+  u.x = clamp(u.x, 24, WORLD.w - 24); u.y = clamp(u.y, 24, WORLD.h - 24);
+  return Math.hypot(p.x - u.x, p.y - u.y) <= Math.max(stopAt || 4, 16) + 2;
+}
+function shoot(u, target) {
+  u.cool = u.cd * rand(0.85, 1.2);
+  if (u.kind === "tank") {
+    u.turret = Math.atan2(target.y - u.y, target.x - u.x);
+    G.shells.push({ x: u.x + Math.cos(u.turret) * 34, y: u.y + Math.sin(u.turret) * 34, tx: target.x + rand(-16, 16), ty: target.y + rand(-16, 16), team: u.team, t: 0, dur: Math.max(0.25, dist(u, target) / 620) });
+    sndBoom();
+  } else {
+    const hit = Math.random() < 0.72;
+    const tx = target.x + (hit ? rand(-7, 7) : rand(-42, 42));
+    const ty = target.y + (hit ? rand(-7, 7) : rand(-42, 42));
+    G.tracers.push({ x1: u.x, y1: u.y, x2: tx, y2: ty, t: 0, life: 0.09, team: u.team });
+    sndShot();
+    if (hit) {
+      let dmg = u.dmg * rand(0.7, 1.3);
+      if (u.team === "enemy") dmg *= DIFF[G.difficulty].enemyDmg;
+      if (target.kind === "tank") dmg *= 0.12; // 步兵打戰車幾乎沒用
+      damageUnit(target, dmg, u);
+    }
+  }
+}
+
+/* ---------- AI 與主更新 ---------- */
+function enemyThink() {
+  const allies = aliveUnits("ally");
+  if (!allies.length) return;
+  const squads = {};
+  for (const u of G.units) if (u.team === "enemy" && u.alive && u.state !== "down") (squads[u.squad] = squads[u.squad] || []).push(u);
+  for (const name in squads) {
+    const units = squads[name];
+    const c = units.reduce((a, u) => ({ x: a.x + u.x / units.length, y: a.y + u.y / units.length }), { x: 0, y: 0 });
+    let nearest = null, nd = 1e9;
+    for (const a of allies) { const d = dist(c, a); if (d < nd) { nd = d; nearest = a; } }
+    const capThreat = G.capture > 4;
+    units.forEach((u, i) => {
+      if (u.kind === "medic") return; // 醫護走救援邏輯
+      if (nd < 430 || capThreat) {
+        const goal = capThreat && nd > 300 ? G.objective : nearest;
+        const want = { x: goal.x + (i % 3 - 1) * 70 + (u.team === "enemy" ? 150 : 0), y: goal.y + (Math.floor(i / 3) - 0.5) * 80 };
+        if (u.kind === "tank") { if (nd > 300) u.dest = want; }
+        else {
+          const slot = nearestCoverSlot(want, 170);
+          u.dest = slot ? { x: slot.x, y: slot.y } : want;
+        }
+        u.state = "move";
+      } else if (!u.dest && u.kind !== "tank") {
+        const s = nearestCoverSlot(u, 200);
+        if (s) u.dest = { x: s.x, y: s.y };
+      }
+    });
+  }
+}
+function updateUnit(u, dt) {
+  if (!u.alive) return;
+  if (u.state === "down") {
+    u.bleed -= dt;
+    if (u.bleed <= 0) { u.alive = false; u.state = "dead"; }
+    return;
+  }
+  u.cool -= dt;
+  // 醫護兵：自動救援
+  if (u.kind === "medic") {
+    if (!u.healTarget || !u.healTarget.alive || u.healTarget.state !== "down") {
+      u.healTarget = null; u.healT = 0;
+      let best = null, bd = 900;
+      for (const a of G.units) {
+        if (a.team !== u.team || !a.alive || a.state !== "down") continue;
+        const d = dist(u, a); if (d < bd) { bd = d; best = a; }
+      }
+      if (best) u.healTarget = best;
+    }
+    if (u.healTarget) {
+      const t = u.healTarget;
+      if (dist(u, t) > 26) { moveToward(u, t, dt, 22); return; }
+      u.angle = Math.atan2(t.y - u.y, t.x - u.x);
+      u.healT += dt;
+      if (u.healT >= 3) {
+        t.state = "idle"; t.hp = Math.round(t.maxHp * 0.45); t.bleed = 0;
+        const s = nearestCoverSlot(t, 160);
+        if (s) t.dest = { x: s.x, y: s.y };
+        u.healTarget = null; u.healT = 0;
+        G.particles.push({ kind: "heal", x: t.x, y: t.y - 18, t: 0, life: 1 });
+      }
+      return;
+    }
+  }
+  // 攻擊命令：追到射程內
+  let target = null;
+  if (u.focus && u.focus.alive && u.focus.state !== "down") {
+    target = u.focus;
+    if (dist(u, target) > u.range * 0.92) { moveToward(u, target, dt, u.range * 0.85); }
+    else if (u.dest) { if (moveToward(u, u.dest, dt)) u.dest = null; }
+  } else {
+    u.focus = null;
+    if (u.dest) { if (moveToward(u, u.dest, dt)) { u.dest = null; u.state = "idle"; } }
+    target = nearestEnemy(u, u.range);
+    // 沒命令又沒掩體、敵人接近時自己找掩體
+    if (!u.dest && u.kind !== "tank" && coverMultAt(u) >= 1) {
+      const near = nearestEnemy(u, 420);
+      if (near) { const s = nearestCoverSlot(u, 150); if (s) u.dest = { x: s.x, y: s.y }; }
+    }
+  }
+  if (target && dist(u, target) <= u.range) {
+    u.angle = Math.atan2(target.y - u.y, target.x - u.x);
+    if (u.kind === "tank") u.turret = u.angle;
+    if (u.cool <= 0) shoot(u, target);
+  }
+}
+function update(dt) {
+  if (!G || G.paused || G.over) return;
+  dt *= G.speed;
+  G.time += dt;
+  if (G.artyCd > 0) G.artyCd = Math.max(0, G.artyCd - dt);
+  for (let i = G.artyQueue.length - 1; i >= 0; i--) {
+    const q = G.artyQueue[i]; q.t -= dt;
+    if (q.t <= 0) { explode(q.x, q.y, 95, 85, null); G.artyQueue.splice(i, 1); }
+  }
+  G.enemyThink -= dt;
+  if (G.enemyThink <= 0) { G.enemyThink = 2.2; enemyThink(); }
+  for (const u of G.units) updateUnit(u, dt);
+  // 砲彈
+  for (let i = G.shells.length - 1; i >= 0; i--) {
+    const s = G.shells[i]; s.t += dt;
+    const k = clamp(s.t / s.dur, 0, 1);
+    s.cx = s.x + (s.tx - s.x) * k; s.cy = s.y + (s.ty - s.y) * k;
+    if (k >= 1) { explode(s.tx, s.ty, 62, 78, s.team); G.shells.splice(i, 1); }
+  }
+  for (const arr of [G.tracers, G.booms, G.particles])
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const p = arr[i]; p.t += dt;
+      if (p.kind === "spark") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; }
+      if (p.t >= p.life) arr.splice(i, 1);
+    }
+  // 據點佔領
+  const inAlly = aliveUnits("ally").filter(u => dist(u, G.objective) < G.objective.r).length;
+  const inEnemy = aliveUnits("enemy").filter(u => dist(u, G.objective) < G.objective.r).length;
+  if (inAlly > 0 && inEnemy === 0) G.capture = clamp(G.capture + dt * 4.2, 0, 100);
+  else if (inEnemy > 0 && inAlly === 0) G.capture = clamp(G.capture - dt * 2.5, 0, 100);
+  // 勝負
+  const aLeft = G.units.some(u => u.team === "ally" && u.alive);
+  const eLeft = G.units.some(u => u.team === "enemy" && u.alive);
+  if (G.capture >= 100 || !eLeft) endGame(true);
+  else if (!aLeft) endGame(false);
+  updateHUD();
+}
+function endGame(win) {
+  if (G.over) return;
+  G.over = true; G.result = win ? "win" : "lose";
+  if (win) store.set("wins", (store.get("wins", 0) || 0) + 1);
+  showBanner(win ? "🏆 勝利！據點拿下" : "💀 全軍覆沒", 0);
+  $("hint").textContent = win ? "打贏了！按「重開」再來一場。" : "輸了。按「重開」換個打法：先砲擊、進壕溝再推進。";
+}
+
+/* ---------- 繪圖 ---------- */
+function resize() {
+  const stage = $("stage");
+  const w = stage.clientWidth || 390, h = stage.clientHeight || 600;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  canvas._w = w; canvas._h = h; canvas._dpr = dpr;
+}
+function worldToScreen(x, y) {
+  return { x: (x - G.cam.x) * G.cam.zoom, y: (y - G.cam.y) * G.cam.zoom };
+}
+function screenToWorld(x, y) {
+  return { x: x / G.cam.zoom + G.cam.x, y: y / G.cam.zoom + G.cam.y };
+}
+function draw() {
+  if (!G) return;
+  const w = canvas._w || 390, h = canvas._h || 600, dpr = canvas._dpr || 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = mapInfo ? mapInfo.ground : "#dfe9ef"; ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.scale(G.cam.zoom, G.cam.zoom);
+  ctx.translate(-G.cam.x, -G.cam.y);
+  // 雪地
+  ctx.fillStyle = mapInfo.ground; ctx.fillRect(0, 0, WORLD.w, WORLD.h);
+  // 河流與橋
+  for (const r of rivers) {
+    ctx.fillStyle = "#5b93c4"; ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    for (let y = 30; y < WORLD.h; y += 90) ctx.fillRect(r.x + 12, y, r.w - 24, 5);
+    ctx.fillStyle = "#2f5d85"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("河", r.x + r.w / 2, 60);
+  }
+  for (const b of bridges) {
+    ctx.fillStyle = "#8a6f47"; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = "#6e5638";
+    for (let x = b.x + 8; x < b.x + b.w - 8; x += 26) ctx.fillRect(x, b.y + 4, 14, b.h - 8);
+    ctx.fillStyle = "#4c3a24"; ctx.fillRect(b.x, b.y, b.w, 7); ctx.fillRect(b.x, b.y + b.h - 7, b.w, 7);
+  }
+  ctx.fillStyle = mapInfo.dot;
+  for (const d of snowDots) { ctx.globalAlpha = d.a; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#9fb4c2"; ctx.lineWidth = 6; ctx.strokeRect(0, 0, WORLD.w, WORLD.h);
+  // 彈坑
+  for (const c of craters) { ctx.fillStyle = "rgba(90,80,70,.45)"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill(); }
+  // 據點
+  const o = G.objective;
+  ctx.fillStyle = "rgba(255,215,106,.22)"; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 3; ctx.setLineDash([12, 9]);
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#8a6d1f"; ctx.fillRect(o.x - 3, o.y - 58, 6, 58);
+  ctx.fillStyle = "#ffd76a"; ctx.beginPath(); ctx.moveTo(o.x + 3, o.y - 58); ctx.lineTo(o.x + 42, o.y - 46); ctx.lineTo(o.x + 3, o.y - 34); ctx.fill();
+  ctx.fillStyle = "#5d4a10"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("據點", o.x, o.y + 8);
+  // 掩體物件
+  for (const c of covers) drawCover(c);
+  // 標記
+  for (const p of G.particles) if (p.kind === "marker") {
+    ctx.strokeStyle = p.color; ctx.lineWidth = 3;
+    const r = 12 + p.t * 26;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.stroke();
+  }
+  // 單位（先屍體傷兵，再活人，戰車最後）
+  const sorted = [...G.units].sort((a, b) => (a.kind === "tank") - (b.kind === "tank"));
+  for (const u of sorted) drawUnit(u);
+  // 曳光彈
+  for (const t of G.tracers) {
+    ctx.strokeStyle = t.team === "ally" ? "rgba(255,220,120,.95)" : "rgba(255,140,110,.95)";
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
+  }
+  for (const s of G.shells) {
+    ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(s.cx ?? s.x, s.cy ?? s.y, 5, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(200,60,40,.6)"; ctx.beginPath(); ctx.arc(s.tx, s.ty, 14, 0, 7); ctx.stroke();
+  }
+  for (const b of G.booms) {
+    const k = b.t / b.life, r = b.maxR * (0.3 + 0.7 * k);
+    ctx.fillStyle = `rgba(255,${Math.round(170 - 110 * k)},60,${0.75 * (1 - k)})`;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(70,60,55,${0.4 * (1 - k)})`;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r * 0.6, 0, 7); ctx.fill();
+  }
+  for (const p of G.particles) {
+    if (p.kind === "spark") { ctx.fillStyle = "#ffb84d"; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+    if (p.kind === "hit") { ctx.fillStyle = "rgba(190,40,40,.85)"; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); }
+    if (p.kind === "heal") { ctx.fillStyle = "#2e9e5b"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("✚", p.x, p.y - p.t * 22); }
+  }
+  ctx.restore();
+}
+function drawCover(c) {
+  if (c.kind === "trench") {
+    ctx.fillStyle = "#6e5638"; ctx.fillRect(c.x, c.y, c.w, c.h);
+    ctx.fillStyle = "#4c3a24"; ctx.fillRect(c.x + 6, c.y + 8, c.w - 12, c.h - 16);
+    ctx.fillStyle = "#8a6f47";
+    for (let x = c.x + 8; x < c.x + c.w - 8; x += 30) ctx.fillRect(x, c.y - 5, 18, 7);
+    ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("壕溝", c.x + c.w / 2, c.y + c.h / 2 + 5);
+  } else if (c.kind === "sandbag") {
+    ctx.fillStyle = "#b39b63";
+    const horiz = c.w > c.h;
+    for (let i = 0; i < 6; i++) {
+      const bx = horiz ? c.x + i * 22 : c.x, by = horiz ? c.y : c.y + i * 22;
+      ctx.beginPath(); ctx.ellipse(bx + 11, by + 11, horiz ? 13 : 11, horiz ? 11 : 13, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#8a7443"; ctx.stroke();
+    }
+  } else if (c.kind === "tree") {
+    ctx.fillStyle = "#5a4630"; ctx.fillRect(c.x - 4, c.y - 4, 8, 14);
+    ctx.fillStyle = "#2e5d43"; ctx.beginPath(); ctx.arc(c.x, c.y - 8, 24, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3d7a57"; ctx.beginPath(); ctx.arc(c.x - 8, c.y - 16, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(c.x - 4, c.y - 22, 10, 0, 7); ctx.fill();
+  } else if (c.kind === "wreck") {
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.ang || 0);
+    ctx.fillStyle = "#5d646b"; ctx.fillRect(-43, -20, 86, 40);
+    ctx.fillStyle = "#454b52"; ctx.fillRect(-22, -16, 42, 32);
+    ctx.fillStyle = "#22262b";
+    [[-30,-20],[30,-20],[-30,14],[30,14]].forEach(p => ctx.fillRect(p[0], p[1], 16, 8));
+    ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(-40, -20, 80, 7);
+    ctx.restore();
+  } else if (c.kind === "house") {
+    ctx.fillStyle = "#8d9299"; ctx.fillRect(c.x, c.y, c.w, c.h);
+    ctx.fillStyle = "#6e4a3a"; ctx.fillRect(c.x - 6, c.y - 8, c.w + 12, 26);
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(c.x - 6, c.y - 8, c.w + 12, 9);
+    ctx.fillStyle = "#3c4652";
+    for (let i = 0; i < 3; i++) ctx.fillRect(c.x + 22 + i * (c.w - 60) / 2, c.y + 42, 26, 30);
+    ctx.fillStyle = "#2c333c"; ctx.fillRect(c.x + c.w / 2 - 14, c.y + c.h - 38, 28, 38);
+  }
+}
+function drawUnit(u) {
+  if (!u.alive && u.state !== "dead") return;
+  const ally = u.team === "ally";
+  const main = ally ? "#2f7fd0" : "#c0392b";
+  const dark = ally ? "#1d4e7e" : "#7e241a";
+  ctx.save(); ctx.translate(u.x, u.y);
+  if (u.state === "dead") {
+    ctx.globalAlpha = 0.45; ctx.fillStyle = dark;
+    ctx.beginPath(); ctx.ellipse(0, 0, 13, 7, 0.7, 0, 7); ctx.fill();
+    ctx.restore(); return;
+  }
+  // 選中圈
+  if (ally && (G.selected === "all" || G.selected === u.squad) && u.state !== "down") {
+    ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, u.r + 7, 0, 7); ctx.stroke();
+  }
+  if (u.kind === "tank") {
+    ctx.rotate(u.angle);
+    ctx.fillStyle = "#3a3f35"; ctx.fillRect(-30, -24, 60, 13); ctx.fillRect(-30, 11, 60, 13);
+    ctx.fillStyle = ally ? "#4c6b4f" : "#6b4c4c"; ctx.fillRect(-28, -17, 56, 34);
+    ctx.rotate(u.turret - u.angle);
+    ctx.fillStyle = ally ? "#3d5a40" : "#5a3d3d";
+    ctx.beginPath(); ctx.arc(0, 0, 16, 0, 7); ctx.fill();
+    ctx.fillRect(10, -3.5, 40, 7);
+    ctx.restore();
+    drawHp(u, 56);
+    return;
+  }
+  if (u.state === "down") {
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.ellipse(0, 0, 14, 8, 0.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("✚", 0, -14);
+    ctx.fillStyle = "#c0392b"; ctx.fillRect(-16, -30, 32 * clamp(u.bleed / 50, 0, 1), 4);
+    ctx.restore(); return;
+  }
+  // 掩體提示：腳下小盾
+  if (coverMultAt(u) < 1) {
+    ctx.fillStyle = "rgba(46,158,91,.9)"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🛡", 0, -20);
+  }
+  ctx.rotate(u.angle);
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(6, 3); ctx.lineTo(22, 3); ctx.stroke(); // 步槍
+  ctx.fillStyle = main; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, 7); ctx.fill(); // 頭盔
+  if (u.kind === "medic") {
+    ctx.rotate(-u.angle);
+    ctx.fillStyle = "#fff"; ctx.fillRect(-8, -14, 16, 9);
+    ctx.fillStyle = "#d33"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("✚", 0, -6);
+    if (u.healTarget) { ctx.fillStyle = "#2e9e5b"; ctx.fillRect(-16, -24, 32 * clamp(u.healT / 3, 0, 1), 4); }
+  }
+  ctx.restore();
+  drawHp(u, 30);
+}
+function drawHp(u, wdt) {
+  if (u.hp >= u.maxHp) return;
+  const k = clamp(u.hp / u.maxHp, 0, 1);
+  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(u.x - wdt / 2, u.y - u.r - 13, wdt, 5);
+  ctx.fillStyle = k > 0.45 ? "#57c96b" : "#e04b3a";
+  ctx.fillRect(u.x - wdt / 2, u.y - u.r - 13, wdt * k, 5);
+}
+
+/* ---------- HUD ---------- */
+let bannerTimer = null;
+function showBanner(text, ms) {
+  const b = $("banner"); b.textContent = text; b.style.display = "block";
+  if (bannerTimer) clearTimeout(bannerTimer);
+  if (ms > 0) bannerTimer = setTimeout(() => b.style.display = "none", ms);
+}
+const SQUAD_NAME = { s1: "一班", s2: "二班", medic: "醫護班", tank: "戰車", all: "全部" };
+function updateHUD() {
+  if (!G) return;
+  $("allyCount").textContent = aliveUnits("ally").length;
+  $("enemyCount").textContent = aliveUnits("enemy").length;
+  $("mapName").textContent = G.mapName || "";
+  $("capfill").style.width = G.capture + "%";
+  $("caplabel").textContent = "據點佔領 " + Math.floor(G.capture) + "%";
+  const sel = squadUnits(G.selected);
+  const hp = sel.length ? Math.round(sel.reduce((a, u) => a + u.hp / u.maxHp, 0) / sel.length * 100) : 0;
+  $("selInfo").textContent = SQUAD_NAME[G.selected] + " " + sel.length + " 人 · 血量 " + hp + "%";
+  const ab = $("artyBtn");
+  ab.classList.toggle("armed", G.artyArmed);
+  $("artyCd").textContent = G.artyArmed ? "點地圖落點！" : G.artyCd > 0 ? "冷卻 " + Math.ceil(G.artyCd) + " 秒" : "就緒";
+  ab.disabled = G.artyCd > 0;
+}
+function updateSquadButtons() {
+  document.querySelectorAll("#squadRow button").forEach(b =>
+    b.classList.toggle("sel", b.dataset.squad === G.selected));
+}
+
+/* ---------- 輸入：點選/下令/拖曳/縮放 ---------- */
+const pointers = new Map();
+let drag = null, pinch = null;
+function canvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", e => {
+  ensureAudio();
+  canvas.setPointerCapture && e.pointerId !== undefined && canvas.setPointerCapture(e.pointerId);
+  const p = canvasPos(e);
+  pointers.set(e.pointerId, p);
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    pinch = { d: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom: G.cam.zoom };
+    drag = null;
+  } else {
+    drag = { sx: p.x, sy: p.y, camx: G.cam.x, camy: G.cam.y, moved: false };
+  }
+});
+canvas.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  const p = canvasPos(e);
+  pointers.set(e.pointerId, p);
+  if (pinch && pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (pinch.d > 0) setZoom(pinch.zoom * d / pinch.d, (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+    return;
+  }
+  if (drag) {
+    const dx = p.x - drag.sx, dy = p.y - drag.sy;
+    if (Math.hypot(dx, dy) > 9) drag.moved = true;
+    if (drag.moved) {
+      G.cam.x = drag.camx - dx / G.cam.zoom;
+      G.cam.y = drag.camy - dy / G.cam.zoom;
+      clampCam();
+    }
+  }
+});
+function endPointer(e) {
+  const wasPinch = !!pinch;
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (drag && !drag.moved && !wasPinch) handleTap(canvasPos(e));
+  if (pointers.size === 0) drag = null;
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const p = canvasPos(e);
+  setZoom(G.cam.zoom * (e.deltaY < 0 ? 1.12 : 0.89), p.x, p.y);
+}, { passive: false });
+function setZoom(z, sx, sy) {
+  const before = screenToWorld(sx ?? (canvas._w || 390) / 2, sy ?? (canvas._h || 600) / 2);
+  G.cam.zoom = clamp(z, 0.32, 1.6);
+  const after = screenToWorld(sx ?? (canvas._w || 390) / 2, sy ?? (canvas._h || 600) / 2);
+  G.cam.x += before.x - after.x; G.cam.y += before.y - after.y;
+  clampCam();
+}
+function clampCam() {
+  const w = (canvas._w || 390) / G.cam.zoom, h = (canvas._h || 600) / G.cam.zoom;
+  G.cam.x = clamp(G.cam.x, -80, Math.max(-80, WORLD.w - w + 80));
+  G.cam.y = clamp(G.cam.y, -80, Math.max(-80, WORLD.h - h + 80));
+}
+function handleTap(p) {
+  if (!G || G.over) return;
+  const wp = screenToWorld(p.x, p.y);
+  if (G.artyArmed) {
+    if (fireArtilleryAt(wp)) $("hint").textContent = "砲擊來了！冷卻 25 秒。";
+    return;
+  }
+  // 點到我方單位 → 選班
+  let best = null, bd = 46 / G.cam.zoom;
+  for (const u of G.units) {
+    if (u.team !== "ally" || !u.alive || u.state === "down") continue;
+    const d = dist(u, wp); if (d < bd) { bd = d; best = u; }
+  }
+  if (best) { selectSquad(best.squad); $("hint").textContent = "已選" + SQUAD_NAME[best.squad] + "。點地面移動，點敵人攻擊。"; return; }
+  // 點到敵人 → 攻擊
+  best = null; bd = 52 / G.cam.zoom;
+  for (const u of G.units) {
+    if (u.team !== "enemy" || !u.alive || u.state === "down") continue;
+    const d = dist(u, wp); if (d < bd) { bd = d; best = u; }
+  }
+  if (best) { orderAttack(G.selected, best); $("hint").textContent = SQUAD_NAME[G.selected] + " 攻擊目標！"; return; }
+  orderMove(G.selected, wp);
+  $("hint").textContent = SQUAD_NAME[G.selected] + " 移動中，到了會自己找掩體。";
+}
+
+/* ---------- 按鈕 ---------- */
+document.querySelectorAll("#squadRow button").forEach(b =>
+  b.addEventListener("click", () => { ensureAudio(); selectSquad(b.dataset.squad); }));
+$("artyBtn").addEventListener("click", () => {
+  ensureAudio();
+  if (G.artyCd > 0) return;
+  G.artyArmed = !G.artyArmed;
+  $("hint").textContent = G.artyArmed ? "點地圖選砲擊落點。" : "砲擊取消。";
+  updateHUD();
+});
+$("pauseBtn").addEventListener("click", () => {
+  G.paused = !G.paused;
+  $("pauseBtn").textContent = G.paused ? "▶ 繼續" : "⏸ 暫停";
+});
+$("speedBtn").addEventListener("click", () => {
+  G.speed = G.speed === 1 ? 2 : 1;
+  $("speedBtn").textContent = "⏩ " + G.speed + "x";
+});
+$("zoomIn").addEventListener("click", () => setZoom(G.cam.zoom * 1.25));
+$("zoomOut").addEventListener("click", () => setZoom(G.cam.zoom * 0.8));
+$("muteBtn").textContent = muted ? "🔇" : "🔊";
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted; store.set("muted", muted);
+  $("muteBtn").textContent = muted ? "🔇" : "🔊";
+});
+function updateMapButtons() {
+  document.querySelectorAll("#mapRow button[data-map]").forEach(b =>
+    b.classList.toggle("sel", b.dataset.map === mapChoice));
+}
+function restartWithMap(mapType) {
+  $("banner").style.display = "none";
+  $("pauseBtn").textContent = "⏸ 暫停"; $("speedBtn").textContent = "⏩ 1x";
+  startGame(G.difficulty, mapType);
+  G.paused = false;
+  $("hint").textContent = "🗺 " + mapInfo.name + "。點部隊選取，點地面移動，點敵人攻擊。";
+}
+document.querySelectorAll("#mapRow button[data-map]").forEach(b =>
+  b.addEventListener("click", () => {
+    ensureAudio();
+    mapChoice = b.dataset.map;
+    store.set("mapChoice", mapChoice);
+    updateMapButtons();
+    restartWithMap(mapChoice === "random" ? undefined : mapChoice);
+  }));
+$("newMapBtn").addEventListener("click", () => {
+  ensureAudio();
+  mapChoice = "random"; store.set("mapChoice", mapChoice); updateMapButtons();
+  restartWithMap(undefined); // pickMapType 保證跟上一張不同類型
+});
+updateMapButtons();
+$("restartBtn").addEventListener("click", () => {
+  $("banner").style.display = "none";
+  $("pauseBtn").textContent = "⏸ 暫停"; $("speedBtn").textContent = "⏩ 1x";
+  startGame(G.difficulty);
+  $("hint").textContent = "🗺 " + mapInfo.name + "，新的一場。點部隊選取，點地面移動，點敵人攻擊。";
+});
+let chosenDiff = store.get("difficulty", "normal");
+if (!DIFF[chosenDiff]) chosenDiff = "normal";
+document.querySelectorAll("[data-diff]").forEach(b => {
+  b.classList.toggle("sel", b.dataset.diff === chosenDiff);
+  b.addEventListener("click", () => {
+    chosenDiff = b.dataset.diff;
+    document.querySelectorAll("[data-diff]").forEach(x => x.classList.toggle("sel", x === b));
+  });
+});
+$("wins").textContent = "累計勝場：" + (store.get("wins", 0) || 0);
+$("startbtn").addEventListener("click", () => {
+  ensureAudio();
+  $("overlay").style.display = "none";
+  startGame(chosenDiff);
+});
+
+/* ---------- 主迴圈 ---------- */
+window.addEventListener("resize", () => { resize(); if (G) clampCam(); });
+resize();
+startGame(chosenDiff);
+G.paused = true; // 開場畫面先停住，按開始才打
+$("startbtn").addEventListener("click", () => { G.paused = false; });
+let lastT = performance.now();
+function loop(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+if (typeof requestAnimationFrame === "function") requestAnimationFrame(loop);
+else draw();
+
+/* 自動檢查用介面 */
+window.__game = {
+  get G() { return G; },
+  startGame, selectSquad, orderMove, orderAttack, fireArtilleryAt,
+  damageUnit, update, aliveUnits, squadUnits, coverMultAt, explode,
+  setPaused: v => { G.paused = v; },
+  buildMap, pickMapType,
+  get covers() { return covers; },
+  get mapInfo() { return mapInfo; },
+  get rivers() { return rivers; },
+  get bridges() { return bridges; },
+  inRiver, blockedAt, moveToward, MAP_TYPES
+};
+</script>
+</body>
+</html>
