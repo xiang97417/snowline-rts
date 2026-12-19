@@ -2,7 +2,7 @@
   "expo": {
     "name": "雪原防線",
     "slug": "snowline-rts",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
     "scheme": "snowline",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.laotuo.snowline",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#16202b"

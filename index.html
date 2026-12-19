@@ -7,8 +7,8 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#10161d;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#eef4f8}
-  #app{display:flex;flex-direction:column;height:100dvh}
-  #topbar{min-height:54px;background:#16202b;border-bottom:2px solid #2b3d4f;display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+  #app{position:relative;height:100dvh}
+  #topbar{position:absolute;top:0;left:0;right:0;z-index:6;min-height:38px;background:rgba(16,26,36,.88);border-bottom:1px solid #2b3d4f;display:flex;align-items:center;gap:5px;padding:4px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #topbar .title{font-weight:800;font-size:17px;letter-spacing:1px;white-space:nowrap}
   .stat{background:#0e151e;border:1px solid #33475e;border-radius:8px;padding:4px 8px;font-size:13px;white-space:nowrap}
   .stat b{color:#ffd76a}
@@ -16,11 +16,19 @@
   #capbar{height:10px;background:#0e151e;border:1px solid #33475e;border-radius:6px;overflow:hidden}
   #capfill{height:100%;width:0%;background:linear-gradient(90deg,#3fa7ff,#7ee2a8);transition:width .3s}
   #caplabel{font-size:11px;color:#b9cbdd;text-align:center}
-  #stage{position:relative;flex:1;min-height:0}
+  #stage{position:absolute;inset:0}
   canvas{display:block;width:100%;height:100%;touch-action:none;background:#dfe9ef}
-  #hint{position:absolute;left:8px;top:8px;background:rgba(10,18,26,.78);border:1px solid #3a5068;border-radius:10px;padding:6px 10px;font-size:13px;max-width:78%;pointer-events:none;line-height:1.45}
+  #hint{position:absolute;left:8px;top:46px;background:rgba(10,18,26,.78);border:1px solid #3a5068;border-radius:10px;padding:6px 10px;font-size:13px;max-width:78%;pointer-events:none;line-height:1.45}
   #banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(10,18,26,.85);border:2px solid #ffd76a;color:#ffe9a8;border-radius:12px;padding:10px 18px;font-size:20px;font-weight:800;display:none;pointer-events:none;white-space:nowrap}
-  #bottombar{background:#16202b;border-top:2px solid #2b3d4f;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #bottombar{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 6px calc(5px + env(safe-area-inset-bottom));pointer-events:none}
+  #bottombar button{pointer-events:auto}
+  #cmdbar{display:flex;gap:5px}
+  #cmdbar button{flex:1;min-height:42px;font-size:13px;background:rgba(24,38,52,.92);border-radius:9px;padding:2px 0}
+  #cmdbar button.on{background:#8a6d1f;border-color:#ffd76a;color:#fff3cf}
+  #panels{display:none;background:rgba(16,26,36,.93);border:1px solid #3a5068;border-radius:12px;padding:6px;margin-bottom:5px;max-height:44dvh;overflow-y:auto;pointer-events:auto}
+  #panels.open{display:block}
+  #panels .prow{display:none}
+  #panels .prow.show{display:flex}
   .row{display:flex;gap:6px;margin-bottom:6px}
   .row:last-child{margin-bottom:0}
   button{flex:1;min-height:46px;border:1px solid #3a5068;background:#223447;color:#eef4f8;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;padding:4px 2px}
@@ -30,7 +38,7 @@
   button:disabled{opacity:.45}
   button small{display:block;font-size:11px;font-weight:400;color:#b9cbdd}
   #overlay{position:absolute;inset:0;background:rgba(8,14,20,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
-  #panel{background:#16202b;border:2px solid #3a5068;border-radius:16px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  #panel{background:#16202b;border:2px solid #3a5068;border-radius:16px;padding:16px;max-width:460px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);max-height:94dvh;overflow-y:auto}
   #panel h1{margin:0 0 6px;font-size:30px;letter-spacing:3px}
   #panel p{margin:6px 0;color:#c6d6e4;font-size:15px;line-height:1.6;text-align:left}
   #panel .diff{display:flex;gap:8px;margin:14px 0}
@@ -39,20 +47,41 @@
   .maprow button{min-height:40px;font-size:13px;padding:2px 0}
   .maprow .maplabel{flex:0 0 auto;align-self:center;font-size:13px;color:#b9cbdd;padding:0 2px}
   #cpStat b{color:#7ee2a8}
-  #minimap{position:absolute;right:8px;top:8px;width:132px;height:82px;border:2px solid #3a5068;border-radius:10px;background:rgba(10,18,26,.85);touch-action:none;z-index:3}
-  #radio{position:absolute;left:8px;bottom:8px;max-width:62%;background:rgba(8,14,20,.78);border:1px solid #3a5068;border-left:4px solid #ffd76a;border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.5;pointer-events:none;z-index:3}
+  #minimap{position:absolute;right:8px;top:46px;width:118px;height:74px;border:2px solid #3a5068;border-radius:10px;background:rgba(10,18,26,.85);touch-action:none;z-index:3}
+  #radio{position:absolute;left:8px;bottom:54px;max-width:62%;background:rgba(8,14,20,.78);border:1px solid #3a5068;border-left:4px solid #ffd76a;border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.5;pointer-events:none;z-index:3}
   #radio div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #radio .old{opacity:.45}
   #squadRow{overflow-x:auto;scrollbar-width:none}
   #squadRow::-webkit-scrollbar{display:none}
-  #squadRow button{flex:1 0 76px;min-height:52px;text-align:left;padding:5px 8px;position:relative}
+  #squadRow button{flex:1 0 64px;min-height:40px;font-size:12.5px;text-align:left;padding:5px 8px;position:relative}
   #squadRow button .hpbar{display:block;height:5px;background:#0e151e;border-radius:3px;margin-top:4px;overflow:hidden}
   #squadRow button .hpfill{display:block;height:100%;background:#57c96b}
   button.modeSel{background:#1f5c46;border-color:#7ee2a8;color:#dcffe9}
   button.cost small{color:#ffd76a}
-  #bottombar button{min-height:44px;font-size:14px}
+  #panels button{min-height:40px;font-size:13px}
   .sysrow button{min-height:38px;font-size:13px}
   @media (max-width:430px){ #topbar .title{font-size:15px} .stat{font-size:12px;padding:3px 6px} #hint{max-width:52%;font-size:12px} #minimap{width:112px;height:70px} }
+  #campaignBtn{background:#5c2f1f;border-color:#ff9a6a;font-size:17px;min-height:50px;width:100%;margin-top:8px}
+  #campaignOverlay{position:absolute;inset:0;background:rgba(8,14,20,.88);z-index:8;display:none;overflow-y:auto;padding:12px}
+  #campaignOverlay.open{display:block}
+  .campWrap{max-width:760px;margin:0 auto}
+  .campWrap h2{margin:4px 0 8px;font-size:22px;letter-spacing:2px;text-align:center}
+  .campNote{font-size:12.5px;color:#b9cbdd;text-align:center;line-height:1.5;margin:4px 0 10px}
+  .nationGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+  .nationGrid button{min-height:52px;font-size:16px}
+  .nationGrid button.sel{background:#8a6d1f;border-color:#ffd76a;color:#fff3cf}
+  .nationGrid button small{display:block;font-size:11px;color:#b9cbdd;font-weight:400}
+  .battleList{display:flex;flex-direction:column;gap:6px}
+  .battleList button{text-align:left;min-height:46px;font-size:14px;padding:6px 10px}
+  .battleList button small{display:block;font-size:11.5px;color:#b9cbdd;font-weight:400}
+  .battleList button.next{border-color:#ffd76a;background:#3a341f}
+  .battleList button.done{opacity:.75}
+  .battleList button.locked{opacity:.4}
+  #briefBox{background:#101a24;border:1px solid #3a5068;border-radius:12px;padding:12px;margin-top:10px;line-height:1.65;font-size:14px}
+  #briefBox h3{margin:0 0 6px;font-size:18px}
+  .campBtns{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .campBtns button{flex:1;min-height:46px}
+  #campStartBtn{background:#8a6d1f;border-color:#ffd76a}
 </style>
 </head>
 <body>
@@ -86,14 +115,16 @@
           <button data-diff="normal" class="sel">普通</button>
           <button data-diff="hard">困難</button>
         </div>
-        <button id="startbtn">開始作戰</button>
+        <button id="startbtn">⚔ 隨機遭遇戰</button>
+        <button id="campaignBtn">🎖 二戰戰役模式</button>
         <p id="wins" style="text-align:center"></p>
       </div>
     </div>
   </div>
   <div id="bottombar">
-    <div class="row" id="squadRow"></div>
-    <div class="row" id="orderRow">
+    <div id="panels">
+    <div class="row prow" id="squadRow"></div>
+    <div class="row prow" id="orderRow">
       <button id="boxBtn">⬚ 框選<small>拖曳選多班</small></button>
       <button id="moveBtn" class="modeSel">➤ 移動<small>點地面</small></button>
       <button id="amBtn">⚔ 攻擊移動<small>邊走邊打</small></button>
@@ -101,13 +132,13 @@
       <button id="retreatBtn">↩ 撤退<small>回壕溝</small></button>
       <button id="rallyBtn">🚩 集結點<small>增援集合</small></button>
     </div>
-    <div class="row" id="supportRow">
+    <div class="row prow" id="supportRow">
       <button id="artyBtn" class="cost">💥 砲擊<small id="artyCd">⭐25</small></button>
       <button id="airBtn" class="cost">✈ 空襲<small>⭐60</small></button>
       <button id="reinfBtn" class="cost">🪖 增援步兵<small>⭐50</small></button>
       <button id="reinfTankBtn" class="cost">🚜 增援戰車<small>⭐90</small></button>
     </div>
-    <div class="row sysrow">
+    <div class="row prow sysrow" id="menuRow1">
       <button id="pauseBtn">⏸ 暫停</button>
       <button id="speedBtn">⏩ 1x</button>
       <button id="zoomOut">－</button>
@@ -116,7 +147,7 @@
       <button id="restartBtn">↻ 重開</button>
       <button id="newMapBtn">🎲 換地圖</button>
     </div>
-    <div class="row maprow sysrow" id="mapRow">
+    <div class="row prow maprow sysrow" id="mapRow">
       <span class="maplabel">地圖</span>
       <button data-map="random">隨機</button>
       <button data-map="snow">雪原</button>
@@ -124,12 +155,24 @@
       <button data-map="forest">森林</button>
       <button data-map="river">河岸</button>
       <button data-map="desert">荒漠</button>
+      <button data-map="city">城市</button>
+      <button data-map="beach">灘頭</button>
     </div>
+    </div>
+    <div id="cmdbar">
+      <button data-panel="squadRow">🪖 班級</button>
+      <button data-panel="orderRow">🎯 命令</button>
+      <button data-panel="supportRow">💥 支援</button>
+      <button data-panel="menu">☰ 選單</button>
+      <button id="minimapBtn">🗺 小地圖</button>
+    </div>
+  </div>
+  <div id="campaignOverlay"><div class="campWrap" id="campWrap"></div></div>
 </div>
 <script>
 "use strict";
 /* 雪原防線：原創俯視 RTS。命令由玩家下，士兵自動找掩體、射擊、救援。 */
-const WORLD = { w: 1700, h: 1050 };
+const WORLD = { w: 3400, h: 2100 };
 const canvas = document.getElementById("game");
 let ctx = null;
 try { ctx = canvas.getContext("2d"); } catch (e) { ctx = null; }
@@ -199,11 +242,13 @@ let rivers = [], bridges = [];   // 河流與橋（河岸地圖）
 let roads = [], patches = [];    // 道路與地形色塊
 let mapInfo = null;              // {type,name,seed,objective,allySpawns,enemySpawns,ground,dot}
 const MAP_TYPES = {
-  snow:    { name: "雪原壕溝", ground: "#e6eef3", dot: "#cfdde6", trench: 6, sandbag: 4, house: 4,  wreck: 4, tree: 12 },
-  village: { name: "村莊巷戰", ground: "#d8d2c2", dot: "#bdb49c", trench: 2, sandbag: 6, house: 11, wreck: 5, tree: 5 },
-  forest:  { name: "森林伏擊", ground: "#cfe0c8", dot: "#a9c49a", trench: 3, sandbag: 3, house: 2,  wreck: 3, tree: 42 },
-  river:   { name: "河岸橋樑", ground: "#dde8d8", dot: "#bccbb2", trench: 4, sandbag: 5, house: 3,  wreck: 4, tree: 14 },
-  desert:  { name: "荒漠廢車場", ground: "#e8d9b0", dot: "#d3bd82", trench: 3, sandbag: 5, house: 3,  wreck: 13, tree: 4 }
+  snow:    { name: "雪原壕溝", ground: "#e6eef3", dot: "#cfdde6", trench: 10, sandbag: 7, house: 7,  wreck: 7, tree: 22 },
+  village: { name: "村莊巷戰", ground: "#d8d2c2", dot: "#bdb49c", trench: 4, sandbag: 10, house: 20, wreck: 9, tree: 10 },
+  forest:  { name: "森林伏擊", ground: "#cfe0c8", dot: "#a9c49a", trench: 5, sandbag: 5, house: 4,  wreck: 5, tree: 80 },
+  river:   { name: "河岸橋樑", ground: "#dde8d8", dot: "#bccbb2", trench: 7, sandbag: 9, house: 6,  wreck: 7, tree: 26 },
+  desert:  { name: "荒漠廢車場", ground: "#e8d9b0", dot: "#d3bd82", trench: 5, sandbag: 9, house: 6,  wreck: 24, tree: 8 },
+  city:    { name: "城市巷戰", ground: "#c9c9c4", dot: "#a8a8a0", trench: 3, sandbag: 14, house: 34, wreck: 12, tree: 6 },
+  beach:   { name: "海島灘頭", ground: "#ead9a8", dot: "#d8c184", trench: 8, sandbag: 12, house: 5,  wreck: 10, tree: 16 }
 };
 const MAP_KEYS = Object.keys(MAP_TYPES);
 function mulberry32(seed) {
@@ -229,35 +274,37 @@ function buildMap(type, seed) {
   covers = []; craters = []; rivers = []; bridges = []; roads = []; patches = [];
 
   // 據點在右、我方出生在左，距離拉開
-  const objective = { x: Math.round(R(1360, 1500)), y: Math.round(R(380, 670)), r: 150 };
+  const objective = { x: Math.round(R(2720, 3020)), y: Math.round(R(720, 1380)), r: 230 };
   const allySpawns = [
-    { x: Math.round(R(230, 360)), y: Math.round(R(240, 400)) },
-    { x: Math.round(R(230, 360)), y: Math.round(R(650, 810)) },
-    { x: Math.round(R(190, 300)), y: Math.round(R(460, 590)) },
-    { x: Math.round(R(260, 380)), y: Math.round(R(560, 680)) } // 戰車
+    { x: Math.round(R(440, 700)), y: Math.round(R(440, 780)) },
+    { x: Math.round(R(440, 700)), y: Math.round(R(1320, 1640)) },
+    { x: Math.round(R(380, 580)), y: Math.round(R(920, 1180)) },
+    { x: Math.round(R(520, 760)), y: Math.round(R(1120, 1360)) } // 戰車
   ];
   const enemySpawns = [
-    { x: objective.x - RI(60, 130), y: objective.y - RI(90, 150) },
-    { x: objective.x - RI(60, 130), y: objective.y + RI(90, 150) },
-    { x: Math.min(WORLD.w - 120, objective.x + RI(90, 150)), y: Math.max(130, objective.y - RI(200, 300)) },
-    { x: Math.min(WORLD.w - 120, objective.x + RI(90, 150)), y: Math.min(WORLD.h - 130, objective.y + RI(200, 300)) }
+    { x: objective.x - RI(120, 260), y: objective.y - RI(180, 300) },
+    { x: objective.x - RI(120, 260), y: objective.y + RI(180, 300) },
+    { x: Math.min(WORLD.w - 160, objective.x + RI(140, 240)), y: Math.max(220, objective.y - RI(380, 560)) },
+    { x: Math.min(WORLD.w - 160, objective.x + RI(140, 240)), y: Math.min(WORLD.h - 220, objective.y + RI(380, 560)) },
+    { x: objective.x - RI(420, 560), y: objective.y + RI(-80, 80) },
+    { x: Math.min(WORLD.w - 200, objective.x + RI(60, 160)), y: objective.y + RI(-420, -300) }
   ];
-  const enemyTank = { x: Math.min(WORLD.w - 110, objective.x + RI(40, 110)), y: objective.y + RI(-40, 40) };
+  const enemyTank = { x: Math.min(WORLD.w - 160, objective.x + RI(80, 200)), y: objective.y + RI(-80, 80) };
 
   // 河流（河岸地圖）：縱向河道 + 兩座橋
   let river = null;
   if (type === "river") {
-    const rx = Math.round(R(740, 900)), rw = RI(110, 150);
+    const rx = Math.round(R(1480, 1820)), rw = RI(200, 280);
     river = { x: rx, y: 0, w: rw, h: WORLD.h };
     rivers.push(river);
-    const b1 = Math.round(R(200, 360)), b2 = Math.round(R(660, 840));
-    bridges.push({ x: rx - 14, y: b1, w: rw + 28, h: 92 });
-    bridges.push({ x: rx - 14, y: b2, w: rw + 28, h: 92 });
+    const b1 = Math.round(R(380, 700)), b2 = Math.round(R(1350, 1700));
+    bridges.push({ x: rx - 20, y: b1, w: rw + 40, h: 150 });
+    bridges.push({ x: rx - 20, y: b2, w: rw + 40, h: 150 });
   }
 
   const placed = []; // 已放物件的矩形，避免重疊
-  const zones = [...allySpawns, ...enemySpawns, enemyTank].map(p => ({ x: p.x - 95, y: p.y - 85, w: 190, h: 170 }));
-  zones.push({ x: objective.x - 70, y: objective.y - 70, w: 140, h: 140 }); // 據點中心留空
+  const zones = [...allySpawns, ...enemySpawns, enemyTank].map(p => ({ x: p.x - 130, y: p.y - 115, w: 260, h: 230 }));
+  zones.push({ x: objective.x - 100, y: objective.y - 100, w: 200, h: 200 }); // 據點中心留空
   const overlap = (a, b, pad) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
   function tryPlace(w, h, xRange, yRange, pad) {
     for (let i = 0; i < 60; i++) {
@@ -293,22 +340,22 @@ function buildMap(type, seed) {
   };
 
   // 據點周圍先放掩體（壕溝+沙包），守軍有地方站
-  const guardTrench = tryPlace(300, 42, [objective.x - 330, objective.x - 260], [objective.y - 170, objective.y - 120], 10)
-    || { x: objective.x - 300, y: objective.y - 150, w: 300, h: 42 };
-  trench(guardTrench.x, guardTrench.y, 300, 42);
-  const guardTrench2 = tryPlace(260, 42, [objective.x - 300, objective.x - 230], [objective.y + 110, objective.y + 160], 10)
-    || { x: objective.x - 270, y: objective.y + 130, w: 260, h: 42 };
-  trench(guardTrench2.x, guardTrench2.y, 260, 42);
+  const guardTrench = tryPlace(520, 54, [objective.x - 620, objective.x - 480], [objective.y - 330, objective.y - 240], 10)
+    || { x: objective.x - 560, y: objective.y - 290, w: 520, h: 54 };
+  trench(guardTrench.x, guardTrench.y, 520, 54);
+  const guardTrench2 = tryPlace(460, 54, [objective.x - 560, objective.x - 430], [objective.y + 210, objective.y + 300], 10)
+    || { x: objective.x - 500, y: objective.y + 250, w: 460, h: 54 };
+  trench(guardTrench2.x, guardTrench2.y, 460, 54);
   // 我方出生附近壕溝
-  const homeTrench = tryPlace(280, 42, [180, 320], [allySpawns[0].y - 90, allySpawns[0].y - 40], 10);
-  if (homeTrench) trench(homeTrench.x, homeTrench.y, 280, 42);
+  const homeTrench = tryPlace(480, 54, [340, 620], [allySpawns[0].y - 170, allySpawns[0].y - 80], 10);
+  if (homeTrench) trench(homeTrench.x, homeTrench.y, 480, 54);
 
   for (let i = 0; i < cfg.trench; i++) {
-    const w = RI(220, 340), r = tryPlace(w, 42, [120, WORLD.w - 120 - w], [90, WORLD.h - 150], 26);
-    if (r) trench(r.x, r.y, w, 42);
+    const w = RI(380, 620), r = tryPlace(w, 54, [160, WORLD.w - 160 - w], [130, WORLD.h - 220], 30);
+    if (r) trench(r.x, r.y, w, 54);
   }
   for (let i = 0; i < cfg.house; i++) {
-    const w = RI(130, 200), h = RI(100, 150);
+    const w = RI(170, 280), h = RI(140, 220);
     const r = tryPlace(w, h, [90, WORLD.w - 90 - w], [70, WORLD.h - 70 - h], 30);
     if (r) house(r.x, r.y, w, h);
   }
@@ -326,19 +373,19 @@ function buildMap(type, seed) {
     if (r) tree(r.x + 22, r.y + 22);
   }
   snowDots = [];
-  for (let i = 0; i < 900; i++) snowDots.push({ x: R(0, WORLD.w), y: R(0, WORLD.h), r: R(1, 3.4), a: R(0.15, 0.5) });
-  for (let i = 0; i < 46; i++) patches.push({ x: R(0, WORLD.w), y: R(0, WORLD.h), rx: R(60, 190), ry: R(26, 80), a: R(0.05, 0.13), dark: rng() < 0.5 });
+  for (let i = 0; i < 2400; i++) snowDots.push({ x: R(0, WORLD.w), y: R(0, WORLD.h), r: R(1, 3.4), a: R(0.15, 0.5) });
+  for (let i = 0; i < 110; i++) patches.push({ x: R(0, WORLD.w), y: R(0, WORLD.h), rx: R(90, 300), ry: R(40, 130), a: R(0.05, 0.13), dark: rng() < 0.5 });
   // 道路：指揮部通往據點的主路 + 一條支路（折線）
   const roadY = objective.y + R(-60, 60);
-  roads.push([{ x: 0, y: 505 }, { x: 420, y: 505 + R(-70, 70) }, { x: 850, y: roadY + R(-90, 90) }, { x: 1250, y: roadY + R(-60, 60) }, { x: objective.x, y: objective.y }, { x: WORLD.w, y: objective.y + R(-50, 50) }]);
-  roads.push([{ x: R(300, 500), y: 0 }, { x: R(500, 700), y: 520 }, { x: R(800, 1000), y: WORLD.h }]);
+  roads.push([{ x: 0, y: 1010 }, { x: 840, y: 1010 + R(-130, 130) }, { x: 1700, y: roadY + R(-160, 160) }, { x: 2500, y: roadY + R(-110, 110) }, { x: objective.x, y: objective.y }, { x: WORLD.w, y: objective.y + R(-90, 90) }]);
+  roads.push([{ x: R(600, 1000), y: 0 }, { x: R(1000, 1400), y: 1050 }, { x: R(1600, 2000), y: WORLD.h }]);
   // 指揮部 + 補給點（我方左側，敵波次目標）
   const hqSlots = [];
-  for (let i = 0; i < 4; i++) hqSlots.push({ x: 92 + i * 36, y: 612 });
-  covers.push({ kind: "hq", x: 62, y: 438, w: 150, h: 112, slots: hqSlots, block: true, mult: 0.45, hp: 900, maxHp: 900, label: "指揮部" });
+  for (let i = 0; i < 4; i++) hqSlots.push({ x: 150 + i * 44, y: 1160 });
+  covers.push({ kind: "hq", x: 110, y: 880, w: 220, h: 170, slots: hqSlots, block: true, mult: 0.45, hp: 900, maxHp: 900, label: "指揮部" });
   const supSlots = [];
-  for (let i = 0; i < 3; i++) supSlots.push({ x: 88 + i * 36, y: 778 });
-  covers.push({ kind: "supply", x: 70, y: 676, w: 116, h: 84, slots: supSlots, block: true, mult: 0.5, hp: 500, maxHp: 500, label: "補給點" });
+  for (let i = 0; i < 3; i++) supSlots.push({ x: 150 + i * 44, y: 1500 });
+  covers.push({ kind: "supply", x: 120, y: 1320, w: 170, h: 130, slots: supSlots, block: true, mult: 0.5, hp: 500, maxHp: 500, label: "補給點" });
   for (const c of covers) if (c.kind === "house" && c.hp === undefined) { c.hp = 320; c.maxHp = 320; }
 
   mapInfo = { type, name: cfg.name, seed, objective, allySpawns, enemySpawns, enemyTank, ground: cfg.ground, dot: cfg.dot };
@@ -414,13 +461,13 @@ function startGame(difficulty, mapType, seed) {
   G = {
     difficulty: difficulty || G?.difficulty || store.get("difficulty", "normal"),
     units: [], tracers: [], shells: [], booms: [], particles: [],
-    cam: { x: 0, y: 0, zoom: 0.62 },
+    cam: { x: 60, y: 420, zoom: 0.55 },
     selected: "s1", selectedSquads: ["s1"], cmdMode: "move", armed: null,
     artyArmed: false, artyCd: 0, artyQueue: [], airQueue: [],
     cp: 60, cpEarned: 0, kills: 0, losses: 0, reinforcements: 0, reinfSeq: 0,
     wave: 0, wavesTotal: DIFF[difficulty || "normal"] ? (difficulty === "hard" ? 4 : 3) : 3,
     waveTimer: 70, rally: null, shake: 0, radioLog: [],
-    capture: 0, over: false, result: null, paused: false, speed: 1,
+    capture: 0, over: false, result: null, paused: false, speed: 1, campaign: null, goal: "attack",
     time: 0, enemyThink: 0, started: true
   };
   if (!DIFF[G.difficulty]) G.difficulty = "normal";
@@ -434,7 +481,7 @@ function startGame(difficulty, mapType, seed) {
   spawnSquad("ally", "medic", A[2].x, A[2].y, 3, true);
   G.units.push(makeUnit("ally", "tank", "tank", A[3].x, A[3].y));
   for (let i = 0; i < DIFF[G.difficulty].enemySquads; i++)
-    spawnSquad("enemy", "e" + (i + 1), E[i].x, E[i].y, 6, i === 0);
+    spawnSquad("enemy", "e" + (i + 1), E[i % E.length].x, E[i % E.length].y, 6, i === 0);
   G.units.push(makeUnit("enemy", "etank", "tank", mapInfo.enemyTank.x, mapInfo.enemyTank.y));
   G.objective = mapInfo.objective;
   G.mapName = mapInfo.name; G.mapType = mapInfo.type; G.mapSeed = mapInfo.seed;
@@ -992,21 +1039,23 @@ function update(dt) {
   const inAlly = aliveUnits("ally").filter(u => dist(u, G.objective) < G.objective.r).length;
   const inEnemy = aliveUnits("enemy").filter(u => dist(u, G.objective) < G.objective.r).length;
   if (inAlly > 0 && inEnemy === 0) { G.capture = clamp(G.capture + dt * 4.2, 0, 100); G.cp += dt * 1.6; G.cpEarned += dt * 1.6; }
-  else if (inEnemy > 0 && inAlly === 0) G.capture = clamp(G.capture - dt * 2.5, 0, 100);
+  else if (inEnemy > 0 && inAlly === 0 && G.capture < 100) G.capture = clamp(G.capture - dt * 2.5, 0, 100);
   // 勝負
   const aLeft = G.units.some(u => u.team === "ally" && u.alive);
   const eLeft = G.units.some(u => u.team === "enemy" && u.alive);
-  if (G.capture >= 100 || (!eLeft && G.wave >= G.wavesTotal)) endGame(true);
-  else if (!aLeft) endGame(false, "全軍覆沒");
+  const goal = G.goal || "attack";
+  if (goal === "hold" && G.holdT !== undefined) { G.holdT -= dt; if (G.holdT <= 0 && aLeft) endGame(true); }
+  if (!G.over && ((goal === "attack" && G.capture >= 100) || (!eLeft && G.wave >= G.wavesTotal))) endGame(true);
+  else if (!G.over && !aLeft) endGame(false, "全軍覆沒");
   updateHUD();
 }
 function spawnWave() {
   G.wave++;
   G.waveTimer = 85;
   const dirs = [
-    { name: "北邊", x: rand(500, 1100), y: 70 },
-    { name: "南邊", x: rand(500, 1100), y: WORLD.h - 70 },
-    { name: "東邊", x: WORLD.w - 90, y: rand(200, 850) }
+    { name: "北邊", x: rand(900, 2400), y: 90 },
+    { name: "南邊", x: rand(900, 2400), y: WORLD.h - 90 },
+    { name: "東邊", x: WORLD.w - 110, y: rand(350, 1750) }
   ];
   const d = dirs[Math.floor(Math.random() * dirs.length)];
   const sq = "wave" + G.wave;
@@ -1036,6 +1085,7 @@ function endGame(win, reason) {
   showBanner(win ? "🏆 勝利！據點拿下" : "💀 " + (reason || "全軍覆沒"), 0);
   radio("指揮部", (win ? "勝利。" : "敗退。") + stats);
   $("hint").textContent = (win ? "打贏了！" : "輸了。") + stats + "。按「重開」再來一場。";
+  if (typeof onCampaignEnd === "function") onCampaignEnd(win);
 }
 
 /* ---------- 繪圖 ---------- */
@@ -1795,6 +1845,252 @@ function loop(t) {
 if (typeof requestAnimationFrame === "function") requestAnimationFrame(loop);
 else draw();
 
+
+/* ---------- 收合指揮列 ---------- */
+let openPanel = null;
+function togglePanel(name) {
+  const panels = $("panels");
+  if (openPanel === name) { openPanel = null; panels.classList.remove("open"); }
+  else {
+    openPanel = name; panels.classList.add("open");
+    document.querySelectorAll("#panels .prow").forEach(r => {
+      const show = name === "menu" ? (r.id === "menuRow1" || r.id === "mapRow") : r.id === name;
+      r.classList.toggle("show", show);
+    });
+  }
+  document.querySelectorAll("#cmdbar button[data-panel]").forEach(b =>
+    b.classList.toggle("on", b.dataset.panel === openPanel));
+  return openPanel;
+}
+document.querySelectorAll("#cmdbar button[data-panel]").forEach(b =>
+  b.addEventListener("click", () => { ensureAudio(); togglePanel(b.dataset.panel); }));
+$("minimapBtn").addEventListener("click", () => {
+  const mm = $("minimap");
+  mm.style.display = mm.style.display === "none" ? "block" : "none";
+  $("minimapBtn").classList.toggle("on", mm.style.display !== "none");
+});
+$("minimapBtn").classList.add("on");
+
+/* ---------- 二戰戰役模式 ----------
+   各國主要戰役線，依史實時間順序；單位是班級抽象，不是真實編制人數。
+   每場：[年, 名稱, 地點, 地形, 目標attack/defend/eliminate/hold, 敵班數, 史實簡介, 敵方] */
+const CAMPAIGNS = {
+  germany: { name: "德國", flag: "🇩🇪", battles: [
+    [1939,"波蘭閃電戰","波蘭","village","attack",3,"1939年9月德軍入侵波蘭，閃電戰快速突破防線，二戰爆發。","波蘭軍"],
+    [1940,"法國戰役","法國北部","forest","attack",3,"1940年5月德軍繞過馬奇諾防線穿過阿登森林，法國六週淪陷。","法軍"],
+    [1940,"不列顛空戰","英吉利海峽沿岸","beach","hold",4,"1940年夏秋德國空軍轟炸英國爭奪制空權，未能迫使英國投降。此關以地面防空陣地堅守呈現。","英軍"],
+    [1941,"巴巴羅薩行動","蘇聯西部邊境","village","attack",4,"1941年6月德軍大舉入侵蘇聯，東線戰爭開始，初期快速推進。","蘇軍"],
+    [1941,"莫斯科戰役","莫斯科近郊","snow","attack",4,"1941年冬德軍進逼莫斯科，蘇軍反攻加上嚴寒，德軍被迫後撤。","蘇軍"],
+    [1942,"史達林格勒戰役","史達林格勒","city","attack",5,"1942-43年伏爾加河畔巷戰，德國第6軍團被包圍投降，東線轉折點。","蘇軍"],
+    [1943,"庫爾斯克戰役","庫爾斯克突出部","village","attack",5,"1943年夏史上最大坦克會戰之一，德軍進攻被蘇軍縱深防線擋下。","蘇軍"],
+    [1944,"諾曼第防禦","諾曼第","beach","defend",5,"1944年6月盟軍登陸諾曼第，德軍防線被突破，法國逐步解放。","盟軍"],
+    [1944,"突出部之役","阿登森林","forest","attack",5,"1944年12月德軍在西線最後大反攻，初期突入盟軍防線，最終被擊退。","美軍"],
+    [1945,"柏林戰役","柏林","city","defend",6,"1945年4-5月蘇軍攻入柏林，希特勒自殺，德國無條件投降。","蘇軍"]
+  ]},
+  ussr: { name: "蘇聯", flag: "☭", battles: [
+    [1939,"冬季戰爭","芬蘭邊境","snow","attack",3,"1939-40年蘇聯進攻芬蘭，芬軍頑強抵抗，蘇軍付出慘重代價取得部分領土。","芬軍"],
+    [1941,"莫斯科保衛戰","莫斯科","snow","defend",4,"1941年冬蘇軍在莫斯科城下擋住德軍並反攻，粉碎閃電戰神話。","德軍"],
+    [1942,"史達林格勒保衛戰","史達林格勒","city","defend",5,"1942-43年蘇軍死守伏爾加河西岸後反包圍，殲滅德國第6軍團。","德軍"],
+    [1943,"庫爾斯克會戰","庫爾斯克","village","defend",5,"1943年蘇軍以縱深防禦消耗德軍裝甲部隊，隨後全面反攻。","德軍"],
+    [1943,"第聶伯河戰役","烏克蘭","river","attack",5,"1943年秋蘇軍強渡第聶伯河，解放基輔，收復烏克蘭大部。","德軍"],
+    [1944,"巴格拉季昂行動","白俄羅斯","forest","attack",5,"1944年夏蘇軍大攻勢殲滅德國中央集團軍群，推進至波蘭邊境。","德軍"],
+    [1944,"維斯瓦河戰役","波蘭","river","attack",5,"1944年蘇軍推進至維斯瓦河，華沙起義期間戰線暫停於河畔。","德軍"],
+    [1945,"東普魯士戰役","東普魯士","snow","attack",5,"1945年初蘇軍攻入德國本土東普魯士，柯尼斯堡陷落。","德軍"],
+    [1945,"柏林戰役","柏林","city","attack",6,"1945年4-5月蘇軍攻克柏林，歐洲戰事結束。","德軍"]
+  ]},
+  usa: { name: "美國", flag: "🇺🇸", battles: [
+    [1942,"瓜達康納爾島戰役","所羅門群島","beach","attack",3,"1942年美軍在瓜島登陸，與日軍爭奪機場，太平洋戰場轉入反攻。","日軍"],
+    [1942,"火炬行動","北非","desert","attack",3,"1942年11月盟軍在法屬北非登陸，開啟北非戰局新階段。","軸心軍"],
+    [1943,"西西里島登陸","西西里","beach","attack",4,"1943年7月盟軍登陸西西里，墨索里尼政權隨後垮台。","軸心軍"],
+    [1943,"薩萊諾登陸","義大利","beach","attack",4,"1943年9月盟軍在義大利本土薩萊諾登陸，德軍頑強反擊。","德軍"],
+    [1944,"諾曼第登陸","諾曼第","beach","attack",5,"1944年6月6日盟軍在諾曼第大規模登陸，開闢西線第二戰場。","德軍"],
+    [1944,"突出部之役","阿登森林","forest","defend",5,"1944年12月德軍反攻阿登，美軍死守巴斯托涅，最終擊退德軍。","德軍"],
+    [1945,"硫磺島戰役","硫磺島","beach","attack",5,"1945年2-3月美軍攻佔硫磺島，日軍幾乎全員戰死，折缽山插旗。","日軍"],
+    [1945,"萊茵河渡河","德國西部","river","attack",5,"1945年3月盟軍強渡萊茵河，深入德國腹地。","德軍"],
+    [1945,"沖繩戰役","沖繩","beach","attack",6,"1945年4-6月太平洋最大登陸戰，美軍付出慘重代價攻佔沖繩。","日軍"]
+  ]},
+  uk: { name: "英國", flag: "🇬🇧", battles: [
+    [1940,"敦克爾克撤退","敦克爾克","beach","hold",4,"1940年英法聯軍被圍困敦克爾克，民間船隻協助撤出33萬人。堅守灘頭掩護撤退。","德軍"],
+    [1940,"不列顛空戰","英格蘭南部","village","defend",4,"1940年英國皇家空軍擊退德國空軍，保住本土制空權。此關以地面陣地防禦呈現。","德軍"],
+    [1941,"托布魯克圍城","利比亞","desert","defend",4,"1941年英軍死守托布魯克港240天，牽制隆美爾北非攻勢。","軸心軍"],
+    [1942,"阿拉曼戰役","埃及","desert","attack",4,"1942年10月英軍在阿拉曼擊敗隆美爾，北非戰局逆轉。","軸心軍"],
+    [1943,"西西里島登陸","西西里","beach","attack",4,"1943年英軍與美軍共同登陸西西里，進軍義大利。","軸心軍"],
+    [1944,"諾曼第登陸","黃金海灘","beach","attack",5,"1944年6月6日英軍登陸諾曼第黃金與劍海灘，向內陸推進。","德軍"],
+    [1944,"市場花園行動","荷蘭","river","attack",5,"1944年9月盟軍空降荷蘭奪橋，進攻阿納姆的英軍傘兵被圍殲滅。","德軍"],
+    [1945,"萊茵河渡河","德國西部","river","attack",5,"1945年3月英軍強渡萊茵河，北德平原大門打開。","德軍"],
+    [1945,"漢堡戰役","漢堡","city","attack",5,"1945年4-5月英軍攻佔漢堡，北德德軍隨後投降。","德軍"]
+  ]},
+  japan: { name: "日本", flag: "🇯🇵", battles: [
+    [1937,"淞滬會戰","上海","city","attack",4,"1937年中日雙方在上海大戰三個月，國軍堅守，粉碎日軍速勝計畫。","國軍"],
+    [1941,"馬來亞戰役","馬來半島","forest","attack",3,"1941-42年日軍南進馬來半島，英軍節節敗退退守新加坡。","英軍"],
+    [1942,"新加坡戰役","新加坡","city","attack",4,"1942年2月日軍攻陷新加坡，英軍大批投降，邱吉爾稱之為英軍史上最大災難。","英軍"],
+    [1942,"中途島戰役","中途島","beach","attack",4,"1942年6月美軍伏擊日本機動部隊，日軍損失四艘航艦，太平洋轉折點。此關以奪島地面戰呈現。","美軍"],
+    [1942,"瓜達康納爾島戰役","所羅門群島","beach","attack",4,"1942-43年日軍與美軍爭奪瓜島機場，補給斷絕後日軍撤退。","美軍"],
+    [1944,"塞班島戰役","馬里亞納群島","beach","defend",5,"1944年美軍攻佔塞班島，日本本土進入B-29轟炸範圍，東條內閣倒台。","美軍"],
+    [1944,"雷伊泰灣戰役","菲律賓","beach","defend",5,"1944年史上最大海戰，日本聯合艦隊主力被殲，神風特攻首次出現。此關以灘頭防禦呈現。","美軍"],
+    [1945,"硫磺島防禦戰","硫磺島","beach","defend",5,"1945年日軍以地下坑道死守硫磺島，幾乎全員玉碎。","美軍"],
+    [1945,"沖繩戰役","沖繩","beach","defend",6,"1945年沖繩血戰，日本本土門戶洞開，戰後日本投降。","美軍"]
+  ]},
+  china: { name: "中國", flag: "🇹🇼", battles: [
+    [1937,"淞滬會戰","上海","city","defend",4,"1937年國軍在上海堅守三個月，打破日軍三個月亡華妄言，掩護政府西遷。","日軍"],
+    [1938,"台兒莊大捷","山東台兒莊","village","attack",4,"1938年國軍在台兒莊圍殲日軍精銳，抗戰正面戰場首次大捷。","日軍"],
+    [1938,"武漢會戰","武漢","river","defend",4,"1938年中日雙方在武漢外圍大戰四個月，日軍速戰速決戰略破產。","日軍"],
+    [1939,"第一次長沙會戰","湖南長沙","village","defend",4,"1939年國軍在長沙擊退日軍進攻，長沙成為抗戰名城。","日軍"],
+    [1941,"上高會戰","江西上高","forest","attack",4,"1941年國軍在上高圍殲日軍，獲抗戰以來最精彩勝利之譽。","日軍"],
+    [1942,"同古保衛戰","緬甸同古","forest","defend",4,"1942年中國遠征軍在緬甸同古死守12天，掩護英軍撤退。","日軍"],
+    [1943,"常德會戰","湖南常德","city","defend",5,"1943年國軍死守常德，虎賁師幾乎全員犧牲，隨後反攻收復。","日軍"],
+    [1944,"衡陽保衛戰","湖南衡陽","city","hold",5,"1944年國軍孤軍死守衡陽47天，彈盡援絕後陷落。堅守到時間結束。","日軍"],
+    [1945,"湘西會戰","湖南湘西","forest","attack",5,"1945年國軍在湘西擊退日軍最後攻勢，抗戰勝利前最後大會戰。","日軍"]
+  ]}
+};
+const GOAL_TEXT = { attack: "攻下據點或全滅敵軍", defend: "守住指揮部，擊退敵軍波次", eliminate: "全滅敵軍", hold: "堅守陣地到時間結束" };
+function campaignProgress() { return store.get("campaign", {}) || {}; }
+function saveCampaignProgress(p) { store.set("campaign", p); }
+function nationState(key) {
+  const p = campaignProgress();
+  if (!p[key]) p[key] = { idx: 0, results: [], modifier: null };
+  return p[key];
+}
+/* 依上一場結果決定下一場 AI 強度與走向 */
+function computeNextModifier(result) {
+  // result: {win, losses, kills}
+  if (!result) return { enemyMul: 1, enemyExtra: 0, cpBonus: 0, branch: "史實走向", note: "照史實兵力配置開打。" };
+  if (result.win && result.losses <= 3)
+    return { enemyMul: 1.25, enemyExtra: 1, cpBonus: 0, branch: "架空走向", note: "上一場大勝，敵軍緊急增援，下一場防線更硬、兵力更多。" };
+  if (result.win)
+    return { enemyMul: 1.1, enemyExtra: 0, cpBonus: -20, branch: "史實走向", note: "上一場慘勝，我方補給吃緊，下一場指揮點減少，敵軍略有增援。" };
+  return { enemyMul: 0.9, enemyExtra: 0, cpBonus: 30, branch: "架空走向", note: "上一場敗退，敵軍推進，我方轉入防禦並獲得額外指揮點支援，下一場目標更偏向堅守。" };
+}
+let campNation = null, campBriefIdx = null;
+function openCampaign() {
+  $("overlay").style.display = "none";
+  $("campaignOverlay").classList.add("open");
+  renderCampaign();
+}
+function closeCampaign() { $("campaignOverlay").classList.remove("open"); }
+function renderCampaign() {
+  const wrap = $("campWrap");
+  const prog = campaignProgress();
+  let html = "<h2>🎖 二戰戰役</h2><p class='campNote'>選國家陣營，照史實時間順序打主要戰役（各國戰役線，非二戰每一場小戰鬥）。<br>你打的結果會改變下一場：大勝敵軍增援、慘勝補給吃緊、敗退轉入防禦。</p>";
+  html += "<div class='nationGrid'>";
+  for (const key of Object.keys(CAMPAIGNS)) {
+    const c = CAMPAIGNS[key], st = prog[key];
+    const done = st ? st.results.length : 0;
+    html += "<button data-nation='" + key + "' class='" + (campNation === key ? "sel" : "") + "'>" +
+      c.flag + " " + c.name + "<small>" + done + " / " + c.battles.length + " 場</small></button>";
+  }
+  html += "</div>";
+  if (campNation) {
+    const c = CAMPAIGNS[campNation], st = nationState(campNation);
+    html += "<div class='battleList'>";
+    c.battles.forEach((b, i) => {
+      const r = st.results[i];
+      const cls = r ? "done" : (i === st.idx ? "next" : (i < st.idx ? "done" : "locked"));
+      const mark = r ? (r.win ? "✅" : "❌") : (i === st.idx ? "▶" : "🔒");
+      html += "<button data-battle='" + i + "' class='" + cls + "'>" + mark + " " + b[0] + " " + b[1] +
+        "<small>" + b[2] + " · 敵：" + b[7] + " · " + GOAL_TEXT[b[4]] + (r ? " · 損失 " + r.losses + " 擊殺 " + r.kills : "") + "</small></button>";
+    });
+    html += "</div>";
+    if (campBriefIdx !== null && c.battles[campBriefIdx]) {
+      const b = c.battles[campBriefIdx];
+      const mod = computeNextModifier(st.results[campBriefIdx - 1] || null);
+      html += "<div id='briefBox'><h3>" + b[0] + " " + b[1] + "</h3>" +
+        "<div>📍 " + b[2] + " · 敵方：" + b[7] + " · 地形：" + (MAP_TYPES[b[3]] ? MAP_TYPES[b[3]].name : b[3]) + "</div>" +
+        "<div>🎯 目標：" + GOAL_TEXT[b[4]] + "</div><p>" + b[6] + "</p>" +
+        "<div>🧭 " + mod.branch + "：" + mod.note + "</div>" +
+        "<div class='campBtns'><button id='campStartBtn'>⚔ 開打</button></div></div>";
+    }
+    html += "<div class='campBtns'><button id='campResetBtn'>↻ 重置" + c.name + "戰役線</button></div>";
+  }
+  html += "<div class='campBtns'><button id='campBackBtn'>← 回主選單</button></div>";
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("[data-nation]").forEach(btn => btn.addEventListener("click", () => {
+    campNation = btn.dataset.nation;
+    campBriefIdx = Math.min(nationState(campNation).idx, CAMPAIGNS[campNation].battles.length - 1);
+    renderCampaign();
+  }));
+  wrap.querySelectorAll("[data-battle]").forEach(btn => btn.addEventListener("click", () => {
+    const i = +btn.dataset.battle, st = nationState(campNation);
+    if (i > st.idx) { $("hint").textContent = "先打完前面的戰役才能解鎖。"; return; }
+    campBriefIdx = i; renderCampaign();
+  }));
+  const sb = $("campStartBtn");
+  if (sb) sb.addEventListener("click", () => startCampaignBattle(campNation, campBriefIdx));
+  const rb = $("campResetBtn");
+  if (rb) rb.addEventListener("click", () => {
+    const p = campaignProgress(); delete p[campNation]; saveCampaignProgress(p);
+    campBriefIdx = 0; renderCampaign();
+  });
+  $("campBackBtn").addEventListener("click", () => { closeCampaign(); $("overlay").style.display = "flex"; });
+}
+function startCampaignBattle(nation, idx) {
+  const c = CAMPAIGNS[nation]; if (!c || !c.battles[idx]) return null;
+  const b = c.battles[idx];
+  const st = nationState(nation);
+  const mod = computeNextModifier(st.results[idx - 1] || null);
+  closeCampaign(); $("overlay").style.display = "none";
+  startGame(chosenDiff, b[3]);
+  G.campaign = { nation, idx, name: b[1], year: b[0], recorded: false };
+  G.goal = (!st.results[idx - 1] || st.results[idx - 1].win) ? b[4] : (b[4] === "attack" ? "defend" : b[4]);
+  G.holdT = G.goal === "hold" ? 240 : undefined;
+  G.wavesTotal = G.goal === "eliminate" ? 0 : (G.goal === "defend" || G.goal === "hold" ? 3 : 2);
+  G.waveTimer = 55;
+  // 依戰役與走向調整敵軍：補足到戰役敵班數 + 走向增援
+  const wantSquads = Math.max(2, b[5] + mod.enemyExtra);
+  const curSquads = new Set(G.units.filter(u => u.team === "enemy" && u.kind !== "tank").map(u => u.squad)).size;
+  for (let i = curSquads; i < wantSquads; i++) {
+    const sp = mapInfo.enemySpawns[i % mapInfo.enemySpawns.length];
+    spawnSquad("enemy", "e" + (i + 1), sp.x + (i * 37) % 120 - 60, sp.y + (i * 53) % 120 - 60, 6, i === 0);
+  }
+  for (const u of G.units) if (u.team === "enemy") { u.hp = u.maxHp = Math.round(u.maxHp * mod.enemyMul); }
+  G.cp = Math.max(20, G.cp + mod.cpBonus);
+  G.paused = false;
+  $("banner").style.display = "none";
+  showBanner("🎖 " + b[0] + " " + b[1], 2400);
+  radio("戰役", c.name + "線第 " + (idx + 1) + " 場：" + b[1] + "。目標：" + GOAL_TEXT[G.goal] + "。");
+  radio("走向", mod.branch + "：" + mod.note);
+  $("hint").textContent = "🎖 " + b[1] + "（" + b[0] + "）目標：" + GOAL_TEXT[G.goal];
+  updateHUD();
+  return G;
+}
+function onCampaignEnd(win) {
+  if (!G.campaign || G.campaign.recorded) return;
+  G.campaign.recorded = true;
+  const { nation, idx } = G.campaign;
+  const p = campaignProgress();
+  if (!p[nation]) p[nation] = { idx: 0, results: [], modifier: null };
+  const st = p[nation];
+  const result = { win, losses: G.losses, kills: G.kills, time: Math.round(G.time) };
+  st.results[idx] = result;
+  st.idx = Math.max(st.idx, Math.min(idx + 1, CAMPAIGNS[nation].battles.length));
+  const mod = computeNextModifier(result);
+  st.modifier = mod;
+  saveCampaignProgress(p);
+  const next = CAMPAIGNS[nation].battles[idx + 1];
+  const grade = win ? (G.losses <= 3 ? "大勝" : "慘勝") : "敗退";
+  setTimeout(() => {
+    $("campaignOverlay").classList.add("open");
+    campNation = nation; campBriefIdx = next ? idx + 1 : idx;
+    renderCampaign();
+    const wrap = $("campWrap");
+    const box = document.createElement("div");
+    box.id = "briefBox";
+    box.innerHTML = "<h3>" + (win ? "🏆 " : "💀 ") + CAMPAIGNS[nation].battles[idx][1] + " · " + grade + "</h3>" +
+      "<div>" + (G.statsText || "") + "</div>" +
+      (next ? "<div>🧭 下一場「" + next[1] + "」走向：" + mod.branch + "。" + mod.note + "</div>"
+            : "<div>🎖 " + CAMPAIGNS[nation].name + "戰役線打完了！可重置重打，或換國家。</div>") +
+      "<div class='campBtns'>" +
+      (next ? "<button id='campNextBtn'>▶ 下一場：" + next[1] + "</button>" : "") +
+      "<button id='campRetryBtn'>↻ 重打本場</button></div>";
+    wrap.insertBefore(box, wrap.children[2] || null);
+    const nb = $("campNextBtn");
+    if (nb) nb.addEventListener("click", () => startCampaignBattle(nation, idx + 1));
+    $("campRetryBtn").addEventListener("click", () => startCampaignBattle(nation, idx));
+  }, 1600);
+}
+$("campaignBtn").addEventListener("click", () => { ensureAudio(); openCampaign(); });
+
+
 /* 自動檢查用介面 */
 window.__game = {
   get G() { return G; },
@@ -1812,7 +2108,9 @@ window.__game = {
   get mapInfo() { return mapInfo; },
   get rivers() { return rivers; },
   get bridges() { return bridges; },
-  inRiver, blockedAt, moveToward, MAP_TYPES
+  inRiver, blockedAt, moveToward, MAP_TYPES, WORLD,
+  CAMPAIGNS, startCampaignBattle, campaignProgress, computeNextModifier, togglePanel,
+  get openPanel() { return openPanel; }
 };
 </script>
 </body>
