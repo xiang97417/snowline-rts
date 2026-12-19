@@ -8,7 +8,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#10161d;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#eef4f8}
   #app{position:relative;height:100dvh}
-  #topbar{position:absolute;top:0;left:0;right:0;z-index:6;min-height:38px;background:rgba(16,26,36,.88);border-bottom:1px solid #2b3d4f;display:flex;align-items:center;gap:5px;padding:4px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #topbar{position:absolute;top:0;left:0;right:0;z-index:6;min-height:32px;background:rgba(16,26,36,.88);border-bottom:1px solid #2b3d4f;display:flex;align-items:center;gap:5px;padding:4px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   #topbar .title{font-weight:800;font-size:17px;letter-spacing:1px;white-space:nowrap}
   .stat{background:#0e151e;border:1px solid #33475e;border-radius:8px;padding:4px 8px;font-size:13px;white-space:nowrap}
   .stat b{color:#ffd76a}
@@ -18,12 +18,12 @@
   #caplabel{font-size:11px;color:#b9cbdd;text-align:center}
   #stage{position:absolute;inset:0}
   canvas{display:block;width:100%;height:100%;touch-action:none;background:#dfe9ef}
-  #hint{position:absolute;left:8px;top:46px;background:rgba(10,18,26,.78);border:1px solid #3a5068;border-radius:10px;padding:6px 10px;font-size:13px;max-width:78%;pointer-events:none;line-height:1.45}
+  #hint{position:absolute;left:8px;top:38px;background:rgba(10,18,26,.78);border:1px solid #3a5068;border-radius:10px;padding:6px 10px;font-size:13px;max-width:78%;pointer-events:none;line-height:1.45}
   #banner{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(10,18,26,.85);border:2px solid #ffd76a;color:#ffe9a8;border-radius:12px;padding:10px 18px;font-size:20px;font-weight:800;display:none;pointer-events:none;white-space:nowrap}
   #bottombar{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 6px calc(5px + env(safe-area-inset-bottom));pointer-events:none}
   #bottombar button{pointer-events:auto}
   #cmdbar{display:flex;gap:5px}
-  #cmdbar button{flex:1;min-height:42px;font-size:13px;background:rgba(24,38,52,.92);border-radius:9px;padding:2px 0}
+  #cmdbar button{flex:1;min-height:36px;font-size:13px;background:rgba(24,38,52,.92);border-radius:9px;padding:2px 0}
   #cmdbar button.on{background:#8a6d1f;border-color:#ffd76a;color:#fff3cf}
   #panels{display:none;background:rgba(16,26,36,.93);border:1px solid #3a5068;border-radius:12px;padding:6px;margin-bottom:5px;max-height:44dvh;overflow-y:auto;pointer-events:auto}
   #panels.open{display:block}
@@ -47,7 +47,7 @@
   .maprow button{min-height:40px;font-size:13px;padding:2px 0}
   .maprow .maplabel{flex:0 0 auto;align-self:center;font-size:13px;color:#b9cbdd;padding:0 2px}
   #cpStat b{color:#7ee2a8}
-  #minimap{position:absolute;right:8px;top:46px;width:118px;height:74px;border:2px solid #3a5068;border-radius:10px;background:rgba(10,18,26,.85);touch-action:none;z-index:3}
+  #minimap{position:absolute;right:8px;top:38px;width:118px;height:74px;border:2px solid #3a5068;border-radius:10px;background:rgba(10,18,26,.85);touch-action:none;z-index:3}
   #radio{position:absolute;left:8px;bottom:54px;max-width:62%;background:rgba(8,14,20,.78);border:1px solid #3a5068;border-left:4px solid #ffd76a;border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.5;pointer-events:none;z-index:3}
   #radio div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #radio .old{opacity:.45}
@@ -82,6 +82,14 @@
   .campBtns{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
   .campBtns button{flex:1;min-height:46px}
   #campStartBtn{background:#8a6d1f;border-color:#ffd76a}
+  #strategyOverlay{position:absolute;inset:0;z-index:9;display:none;background:#274b63}
+  #stratCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #stratBar{position:absolute;top:0;left:0;right:0;z-index:2;background:rgba(16,26,36,.9);padding:5px 10px;font-size:13px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+  #stratPanel{position:absolute;right:6px;top:38px;z-index:2;width:min(320px,86vw);max-height:calc(100dvh - 96px);overflow-y:auto;background:rgba(16,26,36,.93);border:1px solid #3a5068;border-radius:12px;padding:10px;display:none}
+  #stratPanel h3{margin:2px 0 6px;font-size:17px}
+  #stratLog{position:absolute;left:8px;bottom:8px;z-index:2;max-width:56%;background:rgba(8,14,20,.8);border:1px solid #3a5068;border-left:4px solid #6ad4ff;border-radius:10px;padding:6px 9px;font-size:12.5px;line-height:1.5;pointer-events:none}
+  #stratBattle{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:3;background:rgba(16,26,36,.96);border:2px solid #ffd76a;border-radius:14px;padding:14px;display:none;text-align:center;min-width:min(420px,90vw)}
+  #stratBattle h3{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -117,6 +125,7 @@
         </div>
         <button id="startbtn">⚔ 隨機遭遇戰</button>
         <button id="campaignBtn">🎖 二戰戰役模式</button>
+        <button id="strategyBtn" style="background:#1f4d5c;border-color:#6ad4ff;font-size:17px;min-height:50px;width:100%;margin-top:8px">🌍 大戰略模式（省份地圖）</button>
         <p id="wins" style="text-align:center"></p>
       </div>
     </div>
@@ -168,6 +177,13 @@
     </div>
   </div>
   <div id="campaignOverlay"><div class="campWrap" id="campWrap"></div></div>
+  <div id="strategyOverlay">
+    <canvas id="stratCanvas"></canvas>
+    <div id="stratBar">🌍 大戰略</div>
+    <div id="stratPanel"></div>
+    <div id="stratLog"></div>
+    <div id="stratBattle"></div>
+  </div>
 </div>
 <script>
 "use strict";
@@ -1086,6 +1102,7 @@ function endGame(win, reason) {
   radio("指揮部", (win ? "勝利。" : "敗退。") + stats);
   $("hint").textContent = (win ? "打贏了！" : "輸了。") + stats + "。按「重開」再來一場。";
   if (typeof onCampaignEnd === "function") onCampaignEnd(win);
+  if (typeof onStrategyBattleEnd === "function") onStrategyBattleEnd(win);
 }
 
 /* ---------- 繪圖 ---------- */
@@ -1997,6 +2014,7 @@ function renderCampaign() {
       html += "<div id='briefBox'><h3>" + b[0] + " " + b[1] + "</h3>" +
         "<div>📍 " + b[2] + " · 敵方：" + b[7] + " · 地形：" + (MAP_TYPES[b[3]] ? MAP_TYPES[b[3]].name : b[3]) + "</div>" +
         "<div>🎯 目標：" + GOAL_TEXT[b[4]] + "</div><p>" + b[6] + "</p>" +
+        "<div>🎖 將領：" + (GENERALS[campNation]||"") + " · 主力編制：" + ((DIVISIONS[campNation]||[]).slice(0,3).join("、")) + "</div>" +
         "<div>🧭 " + mod.branch + "：" + mod.note + "</div>" +
         "<div class='campBtns'><button id='campStartBtn'>⚔ 開打</button></div></div>";
     }
@@ -2091,6 +2109,429 @@ function onCampaignEnd(win) {
 $("campaignBtn").addEventListener("click", () => { ensureAudio(); openCampaign(); });
 
 
+
+/* ---------- 大戰略模式（Conflict of Nations 形式，單機 AI） ----------
+   省份大地圖 + 經濟/造兵/調兵/外交；戰鬥可自動結算或進入班級 RTS 戰術戰鬥。
+   省份與兵力抽象化；沒有線上真人多人。 */
+const NATIONS = {
+  germany:{name:"德國",color:"#5a5a5a",flag:"🇩🇪"}, ussr:{name:"蘇聯",color:"#b03030",flag:"☭"},
+  usa:{name:"美國",color:"#3a6ab0",flag:"🇺🇸"}, uk:{name:"英國",color:"#7a4a9e",flag:"🇬🇧"},
+  japan:{name:"日本",color:"#c9a227",flag:"🇯🇵"}, china:{name:"中國",color:"#2e8b6e",flag:"🇹🇼"},
+  france:{name:"法國",color:"#4a7ac9",flag:"🇫🇷"}, italy:{name:"義大利",color:"#6e8b3a",flag:"🇮🇹"},
+  poland:{name:"波蘭",color:"#c96a8a",flag:"🇵🇱"}, neutral:{name:"中立",color:"#8a8f94",flag:"⚪"}
+};
+const STRAT_COLS=14, STRAT_ROWS=7;
+function stratOwnerAt(c,r){
+  if(c===0) return r<3?"usa":null;                 // 美洲西岸
+  if(c===1) return null;                            // 大西洋
+  if(c===2&&r===1) return "uk";
+  if(c===2&&r===2) return "uk";
+  if(c===2&&r>=4) return "neutral";                 // 北非西
+  if(c===3&&r===2) return "france";
+  if(c===3&&r===3) return "france";
+  if(c===3&&r===4) return "neutral";                // 西班牙
+  if(c===3&&r>=5) return "neutral";
+  if(c===4&&r===0) return "germany";
+  if(c===4&&r===1) return "germany";
+  if(c===4&&r===2) return "germany";
+  if(c===4&&r===3) return "italy";
+  if(c===4&&r===4) return "italy";
+  if(c===4&&r>=5) return "neutral";
+  if(c===5&&r===1) return "poland";
+  if(c===5&&r===2) return "poland";
+  if(c===5&&r===3) return "neutral";                // 巴爾幹
+  if(c===5&&r===4) return "neutral";                // 土耳其
+  if(c===5&&r>=5) return "neutral";
+  if(c>=6&&c<=8&&r<=2) return "ussr";
+  if(c===6&&r===3) return "ussr";
+  if(c===6&&r>=4) return "neutral";                 // 中東
+  if(c===7&&r===3) return "neutral";
+  if(c===7&&r>=4) return "neutral";                 // 印度方向
+  if(c===8&&r===3) return "china";
+  if(c===8&&r>=4) return "uk";                      // 英屬印度/緬甸
+  if(c===9&&r<=1) return "ussr";
+  if(c===9&&r>=2&&r<=4) return "china";
+  if(c===9&&r>=5) return "neutral";
+  if(c===10&&r===0) return "ussr";
+  if(c===10&&r>=1&&r<=3) return "china";
+  if(c===10&&r===4) return "japan";                 // 滿洲
+  if(c===10&&r>=5) return "neutral";
+  if(c===11&&r===1) return "ussr";
+  if(c===11&&r===2) return "japan";                 // 朝鮮
+  if(c===11&&r===3) return "china";
+  if(c===11&&r>=4) return null;
+  if(c===12&&r===1) return "japan";
+  if(c===12&&r===2) return "japan";                 // 日本本土
+  if(c===12&&r>=3) return null;
+  if(c===13) return null;                           // 太平洋
+  return "neutral";
+}
+const PROV_NAMES={germany:["柏林","漢堡","慕尼黑","科隆","法蘭克福","德勒斯登"],ussr:["莫斯科","列寧格勒","基輔","明斯克","史達林格勒","高加索","哈爾科夫","斯摩棱斯克","庫爾斯克","敖德薩"],usa:["華盛頓","紐約","洛杉磯"],uk:["倫敦","蘇格蘭","印度","緬甸"],japan:["東京","大阪","滿洲","朝鮮"],china:["重慶","南京","武漢","西安","成都","昆明","上海","廣州","長沙","鄭州"],france:["巴黎","里昂"],italy:["羅馬","米蘭"],poland:["華沙","克拉科夫"]};
+const NEUTRAL_NAMES=["西班牙","北非","巴爾幹","土耳其","中東","波斯","阿富汗","暹羅","荷屬東印度","瑞典","瑞士","葡萄牙","伊拉克","埃及","利比亞","阿爾及利亞","摩洛哥","希臘","保加利亞","羅馬尼亞","匈牙利","芬蘭","挪威","丹麥","荷蘭","比利時"];
+const GENERALS={germany:"隆美爾、古德里安、曼施坦因",ussr:"朱可夫、崔可夫、科涅夫",usa:"巴頓、艾森豪、麥克阿瑟",uk:"蒙哥馬利、亞歷山大",japan:"山本五十六、山下奉文",china:"薛岳、杜聿明、陳誠",france:"戴高樂",italy:"巴多格里奧",poland:"希米格維"};
+const DIVISIONS={germany:["第7裝甲師","第1裝甲師","第21裝甲師","第6軍團","黨衛軍第2師","第15裝甲師"],ussr:["近衛第1坦克軍","第62軍團","第5近衛坦克軍","第13軍團","近衛第8軍團"],usa:["第101空降師","第1步兵師","第4裝甲師","第82空降師","第3軍團"],uk:["第7裝甲師","第51高地師","第1空降師","第8軍團"],japan:["第6師團","第2師團","第56師團","第33師團","第38師團"],china:["第74軍","第5軍","第18軍","第200師","第1軍"],france:["第1軍團","第7軍團"],italy:["第8軍團","阿里埃特裝甲師"],poland:["波茲南軍團","克拉科夫軍團"]};
+function stratYear(){const m=8+(S?S.day-1:0);return 1939+Math.floor(m/12);}
+function stratDate(){const m=8+(S?S.day-1:0);return (1939+Math.floor(m/12))+"年"+(m%12+1)+"月";}
+function equipFor(nation,kind,year){
+  const T={germany:year<1942?"三號/四號戰車":year<1943?"四號戰車G型":year<1945?"Panther豹式":"Tiger虎式",
+    ussr:year<1941?"BT-7戰車":year<1944?"T-34戰車":"T-34/85戰車",
+    usa:year<1943?"M3格蘭特戰車":"M4謝爾曼戰車",uk:year<1943?"十字軍戰車":"克倫威爾戰車",
+    japan:"九七式戰車",china:"蘇製T-26/德製一號戰車"};
+  if(kind==="tank")return T[nation]||"中型戰車";
+  if(kind==="plane")return {germany:"Bf 109戰機",ussr:"雅克-9戰機",usa:"P-51野馬戰機",uk:"噴火戰機",japan:"零式戰機",china:"霍克-75戰機"}[nation]||"戰鬥機";
+  if(kind==="artillery")return {germany:"leFH 18榴彈砲",ussr:"ML-20榴彈砲",usa:"M101榴彈砲",uk:"25磅砲",japan:"九六式榴彈砲",china:"卜福斯山砲"}[nation]||"榴彈砲";
+  if(kind==="fleet")return {japan:"大和號戰艦",usa:"愛荷華級戰艦",uk:"英王喬治五世級",germany:"俾斯麥號戰艦"}[nation]||"巡洋艦隊";
+  return {germany:"毛瑟Kar98k步槍",ussr:"莫辛-納甘步槍",usa:"M1加蘭德步槍",uk:"李-恩菲爾德步槍",japan:"三八式步槍",china:"中正式步槍"}[nation]||"步槍";
+}
+let S=null; // strategy state
+function newStrategy(playerNation){
+  const rng=mulberry32(19390901);
+  const provs=[];let id=0;const nameCount={};
+  for(let r=0;r<STRAT_ROWS;r++)for(let c=0;c<STRAT_COLS;c++){
+    const owner=stratOwnerAt(c,r); if(!owner)continue;
+    const j=()=> (rng()-0.5)*0.16;
+    const poly=[[c+j(),r+j()],[c+1+j(),r+j()],[c+1+j(),r+1+j()],[c+j(),r+1+j()]];
+    nameCount[owner]=(nameCount[owner]||0)+1;
+    const names=PROV_NAMES[owner]||[];
+    provs.push({id:id++,c,r,poly,owner,
+      name:names[nameCount[owner]-1]||(owner==="neutral"?(NEUTRAL_NAMES[(id*7)%NEUTRAL_NAMES.length]):(NATIONS[owner].name+"省"+nameCount[owner])),
+      capital:nameCount[owner]===1,
+      garrison:owner==="neutral"?Math.round(8+rng()*14):Math.round(18+rng()*30),
+      terrain:["snow","village","forest","river","desert","city","beach"][Math.floor(rng()*7)],
+      res:{money:Math.round(2+rng()*5),steel:Math.round(rng()*4),oil:Math.round(rng()*3),food:Math.round(2+rng()*5)},
+      buildings:{factory:0,airport:0,fort:0}});
+  }
+  S={player:playerNation,provs,time:0,day:1,speed:1,paused:false,
+     res:{money:300,steel:200,oil:150,food:250,manpower:500},
+     queue:[],armies:[],selected:null,selectedArmy:null,diplo:{},log:[],over:false,aiT:0,armySeq:1};
+  for(const k of Object.keys(NATIONS)) if(k!==playerNation&&k!=="neutral") S.diplo[k]="peace";
+  // 史實開局：德國與波蘭交戰
+  if(playerNation==="germany")S.diplo.poland="war";
+  if(playerNation==="poland")S.diplo.germany="war";
+  // 玩家初始軍隊放在首都省
+  const cap=provs.find(p=>p.owner===playerNation&&p.capital)||provs.find(p=>p.owner===playerNation);
+  S.armies.push({id:S.armySeq++,owner:playerNation,prov:cap.id,strength:60,x:cap.c+0.5,y:cap.r+0.5,tx:null,ty:null,target:null,speed:0.55,name:(DIVISIONS[playerNation]||["第1師"])[0],kind:"tank",manpower:12000});
+  stratLog("1939年9月，"+NATIONS[playerNation].name+"進入戰爭狀態。佔領 40 省或消滅主要敵國獲勝。");
+  saveStrategy();
+  return S;
+}
+function saveStrategy(){ if(S) store.set("strategy",S); }
+function loadStrategy(){ const s=store.get("strategy",null); if(s&&s.provs){S=s;return S;} return null; }
+function stratLog(t){ if(!S)return; S.log.unshift(t); if(S.log.length>6)S.log.pop(); const el=$("stratLog"); if(el)el.innerHTML=S.log.map(x=>"<div>📻 "+x+"</div>").join(""); }
+function provById(id){return S.provs.find(p=>p.id===id);}
+function neighbors(p){return S.provs.filter(q=>Math.abs(q.c-p.c)+Math.abs(q.r-p.r)===1);}
+function playerProvCount(){return S.provs.filter(p=>p.owner===S.player).length;}
+function stratIncome(){
+  const inc={money:0,steel:0,oil:0,food:0,manpower:0};
+  for(const p of S.provs) if(p.owner===S.player){
+    const f=1+p.buildings.factory*0.5;
+    inc.money+=p.res.money*f;inc.steel+=p.res.steel*f;inc.oil+=p.res.oil;inc.food+=p.res.food;inc.manpower+=3;
+  }
+  return inc;
+}
+const UNIT_COST={infantry:{money:40,food:20,manpower:60,str:25,time:8,label:"步兵師"},
+  tank:{money:90,steel:60,oil:30,manpower:40,str:55,time:16,label:"裝甲師"},
+  artillery:{money:70,steel:40,manpower:35,str:40,time:13,label:"砲兵師"},
+  plane:{money:110,steel:40,oil:60,manpower:25,str:50,time:18,label:"航空隊"},
+  fleet:{money:140,steel:90,oil:50,manpower:45,str:65,time:24,label:"艦隊"}};
+function stratProduce(kind){
+  const cost=UNIT_COST[kind]; if(!cost||S.selected===null)return false;
+  const p=provById(S.selected);
+  if(!p||p.owner!==S.player){stratLog("先選一個自己的省份生產。");return false;}
+  for(const k of ["money","steel","oil","food","manpower"]) if(cost[k]&&S.res[k]<cost[k]){stratLog("資源不足："+k);return false;}
+  for(const k of ["money","steel","oil","food","manpower"]) if(cost[k])S.res[k]-=cost[k];
+  const divPool=DIVISIONS[S.player]||["第1師"];
+  const divName=divPool[(S.queue.length+S.armies.length)%divPool.length];
+  S.queue.push({kind,prov:p.id,t:cost.time*(p.buildings.factory?0.75:1),str:cost.str,name:divName,equip:equipFor(S.player,kind,stratYear())});
+  stratLog("生產佇列："+divName+" "+cost.label+"（"+equipFor(S.player,kind,stratYear())+"，"+p.name+"）");
+  renderStratPanel(); return true;
+}
+function stratBuild(kind){
+  if(S.selected===null)return false;
+  const p=provById(S.selected); if(!p||p.owner!==S.player)return false;
+  const cost={factory:120,airport:100,fort:80}[kind];
+  if(S.res.money<cost){stratLog("金錢不足，建設需要 "+cost);return false;}
+  S.res.money-=cost;p.buildings[kind]++;
+  stratLog(p.name+" 建成"+({factory:"工廠",airport:"機場",fort:"要塞"})[kind]+" Lv"+p.buildings[kind]);
+  renderStratPanel();saveStrategy();return true;
+}
+function stratMoveArmy(army,targetProv){
+  if(!army||!targetProv)return false;
+  army.target=targetProv.id;
+  army.tx=targetProv.c+0.5;army.ty=targetProv.r+0.5;
+  stratLog(NATIONS[army.owner].name+"軍隊向 "+targetProv.name+" 行軍。");
+  return true;
+}
+function stratBattleAuto(army,prov){
+  const def=prov.garrison*(1+prov.buildings.fort*0.35)*(0.85+Math.random()*0.3);
+  const atk=army.strength*(0.85+Math.random()*0.3);
+  const atkLoss=Math.round(def*0.45), defLoss=Math.round(atk*0.55);
+  army.strength-=atkLoss; prov.garrison=Math.max(0,prov.garrison-defLoss);
+  if(atk>def&&army.strength>0){
+    const old=prov.owner; prov.owner=army.owner; prov.garrison=Math.max(6,Math.round(army.strength*0.4));
+    army.prov=prov.id;
+    stratLog("⚔ "+NATIONS[army.owner].name+"攻佔 "+prov.name+"（原屬"+NATIONS[old].name+"），損失 "+atkLoss+"。");
+    return {win:true,atkLoss,defLoss};
+  }
+  stratLog("⚔ 進攻 "+prov.name+" 被擊退，損失 "+atkLoss+"，守軍剩 "+prov.garrison+"。");
+  if(army.strength<=0){S.armies=S.armies.filter(a=>a!==army);}
+  else {army.prov=army.homeProv!==undefined?army.homeProv:army.prov;}
+  return {win:false,atkLoss,defLoss};
+}
+function stratDiplo(nation,action){
+  if(!S.diplo[nation]&&nation!==S.player)S.diplo[nation]="peace";
+  if(action==="war"){S.diplo[nation]="war";stratLog("🔥 向"+NATIONS[nation].name+"宣戰！");}
+  else if(action==="peace"){S.diplo[nation]="peace";stratLog("🕊 與"+NATIONS[nation].name+"停戰。");}
+  else if(action==="ally"){S.diplo[nation]="ally";stratLog("🤝 與"+NATIONS[nation].name+"結盟。");}
+  renderStratPanel();saveStrategy();
+  return S.diplo[nation];
+}
+function stratAITick(){
+  // AI 擴張：每個 AI 國家挑最弱鄰省進攻（中立優先，其次交戰國）
+  const nations=Object.keys(NATIONS).filter(k=>k!==S.player&&k!=="neutral");
+  for(const n of nations){
+    const mine=S.provs.filter(p=>p.owner===n); if(!mine.length)continue;
+    for(const p of mine)p.garrison=Math.min(90,p.garrison+1.2);
+    if(Math.random()<0.45)continue;
+    let best=null,bestScore=1e9,from=null;
+    for(const p of mine)for(const q of neighbors(p)){
+      if(q.owner===n)continue;
+      const atWar=q.owner==="neutral"||(q.owner===S.player&&S.diplo[n]==="war")||(q.owner!==S.player&&Math.random()<0.3);
+      if(!atWar)continue;
+      const score=q.garrison+(q.owner===S.player?25:0);
+      if(score<bestScore){bestScore=score;best=q;from=p;}
+    }
+    if(best&&from.garrison>best.garrison*0.9){
+      const army={id:S.armySeq++,owner:n,prov:from.id,strength:Math.round(from.garrison*0.8),x:from.c+0.5,y:from.r+0.5,homeProv:from.id};
+      from.garrison=Math.round(from.garrison*0.4);
+      stratBattleAuto(army,best);
+      if(army.strength>5&&best.owner===n)S.armies.push(Object.assign(army,{target:null,tx:null,ty:null,speed:0.55}));
+    }
+  }
+  // 玩家擴張太快：鄰國結盟圍堵 + 邊境增兵
+  const pc=playerProvCount();
+  if(pc>=16){
+    for(const n of nations){
+      const border=S.provs.some(p=>p.owner===n&&neighbors(p).some(q=>q.owner===S.player));
+      if(border&&S.diplo[n]==="peace"&&Math.random()<0.5){
+        S.diplo[n]="war";
+        stratLog("⚠ "+NATIONS[n].name+"忌憚你的擴張，結盟圍堵並宣戰！");
+        for(const p of S.provs)if(p.owner===n&&neighbors(p).some(q=>q.owner===S.player))p.garrison+=18;
+      }
+    }
+  }
+}
+function stratTick(dt){
+  if(!S||S.paused||S.over)return;
+  dt*=S.speed; S.time+=dt;
+  if(S.time>=10){S.time-=10;S.day++;
+    const inc=stratIncome();
+    for(const k of Object.keys(inc))S.res[k]+=inc[k];
+    for(const p of S.provs)if(p.owner===S.player)p.garrison=Math.min(90,p.garrison+0.8);
+  }
+  // 生產佇列
+  for(let i=S.queue.length-1;i>=0;i--){const q=S.queue[i];q.t-=dt;
+    if(q.t<=0){S.queue.splice(i,1);
+      const p=provById(q.prov);
+      S.armies.push({id:S.armySeq++,owner:S.player,prov:q.prov,strength:q.str,x:p.c+0.5,y:p.r+0.5,target:null,tx:null,ty:null,speed:0.55,
+        name:q.name||UNIT_COST[q.kind].label,kind:q.kind,equip:q.equip,manpower:q.kind==="tank"?12000:q.kind==="fleet"?8000:15000});
+      stratLog("✅ "+(q.name||"")+" "+UNIT_COST[q.kind].label+"（"+(q.equip||"")+"）在"+p.name+"編成。");
+    }}
+  // 行軍
+  for(const army of [...S.armies]){
+    if(army.target===null||army.target===undefined)continue;
+    const dx=army.tx-army.x,dy=army.ty-army.y,d=Math.hypot(dx,dy);
+    const step=army.speed*dt;
+    if(d<=Math.max(step,0.06)){
+      army.x=army.tx;army.y=army.ty;
+      const prov=provById(army.target);const from=army.prov;army.target=null;army.homeProv=from;
+      if(prov.owner===army.owner){army.prov=prov.id;stratLog("軍隊抵達 "+prov.name+"。");}
+      else if(army.owner===S.player){showStratBattleChoice(army,prov);}
+      else stratBattleAuto(army,prov);
+    }else{army.x+=dx/d*step;army.y+=dy/d*step;}
+  }
+  S.aiT-=dt; if(S.aiT<=0){S.aiT=9;stratAITick();}
+  if(playerProvCount()>=40){S.over=true;stratLog("🏆 你控制 40 省，稱霸歐亞！");}
+  drawStrategy();updateStratBar();
+}
+let pendingBattle=null;
+function showStratBattleChoice(army,prov){
+  pendingBattle={armyId:army.id,provId:prov.id};
+  S.paused=true;
+  const el=$("stratBattle");
+  el.style.display="block";
+  el.innerHTML="<h3>⚔ 抵達 "+prov.name+"</h3><div>守軍 "+Math.round(prov.garrison)+"（"+NATIONS[prov.owner].name+"）· 我軍戰力 "+Math.round(army.strength)+"</div>"+
+    "<div class='campBtns'><button id='sbAuto'>自動結算</button><button id='sbTactical'>🎯 進入戰術戰鬥</button><button id='sbRetreat'>撤退</button></div>";
+  $("sbAuto").addEventListener("click",()=>{el.style.display="none";S.paused=false;stratBattleAuto(army,prov);pendingBattle=null;saveStrategy();renderStratPanel();});
+  $("sbRetreat").addEventListener("click",()=>{el.style.display="none";S.paused=false;pendingBattle=null;});
+  $("sbTactical").addEventListener("click",()=>{el.style.display="none";enterTacticalBattle(army,prov);});
+}
+function enterTacticalBattle(army,prov){
+  $("strategyOverlay").style.display="none";
+  startGame(chosenDiff,prov.terrain);
+  G.strategyBattle={armyId:army.id,provId:prov.id,armyStrength:army.strength};
+  G.goal="attack";G.wavesTotal=1;G.waveTimer=90;G.paused=false;
+  showBanner("🎯 戰術戰鬥："+prov.name,2400);
+  radio("大戰略","打贏佔領 "+prov.name+"，損失會回寫大戰略。");
+  $("hint").textContent="🎯 戰術戰鬥 "+prov.name+"：攻下據點佔領省份。";
+}
+function onStrategyBattleEnd(win){
+  if(!G.strategyBattle||!S)return;
+  const {armyId,provId}=G.strategyBattle;G.strategyBattle=null;
+  const army=S.armies.find(a=>a.id===armyId),prov=provById(provId);
+  if(army&&prov){
+    army.strength=Math.max(0,Math.round(army.strength-G.losses*3+(win?10:-15)));
+    if(win){prov.owner=S.player;prov.garrison=Math.max(8,Math.round(army.strength*0.4));army.prov=prov.id;
+      stratLog("🏆 戰術勝利，佔領 "+prov.name+"（戰術損失 "+G.losses+" 人）。");}
+    else stratLog("💀 戰術敗退，"+prov.name+" 仍屬"+NATIONS[prov.owner].name+"。");
+    if(army.strength<=0)S.armies=S.armies.filter(a=>a!==army);
+  }
+  saveStrategy();
+  setTimeout(()=>{openStrategy(false);},1600);
+}
+/* --- 大戰略 UI --- */
+let stratCtx=null;
+function openStrategy(newGame){
+  $("overlay").style.display="none";closeCampaign();
+  const el=$("strategyOverlay");el.style.display="block";
+  if(newGame||!S){renderStratNationPick();return;}
+  renderStratPanel();drawStrategy();updateStratBar();
+}
+function renderStratNationPick(){
+  const el=$("stratPanel");
+  el.style.display="block";
+  el.innerHTML="<h3>🌍 大戰略 · 1939 開局</h3><p style='font-size:13px;line-height:1.6'>選國家，省份大地圖經營：資源產出、造兵、調兵佔省、外交宣戰結盟。其他國家由 AI 控制（單機版，沒有線上真人）。佔領 40 省獲勝。</p>"+
+    "<div class='nationGrid'>"+["germany","ussr","usa","uk","japan","china"].map(k=>
+      "<button data-stratnation='"+k+"'>"+NATIONS[k].flag+" "+NATIONS[k].name+"</button>").join("")+"</div>"+
+    (loadStrategy()?"<div class='campBtns'><button id='stratContinue'>▶ 繼續上局（"+NATIONS[S.player].name+"，"+playerProvCount()+" 省）</button></div>":"")+
+    "<div class='campBtns'><button id='stratBack'>← 回主選單</button></div>";
+  el.querySelectorAll("[data-stratnation]").forEach(b=>b.addEventListener("click",()=>{
+    newStrategy(b.dataset.stratnation);S.paused=false;renderStratPanel();drawStrategy();updateStratBar();
+  }));
+  const cb=$("stratContinue");if(cb)cb.addEventListener("click",()=>{loadStrategy();S.paused=false;renderStratPanel();drawStrategy();updateStratBar();});
+  $("stratBack").addEventListener("click",()=>{$("strategyOverlay").style.display="none";$("overlay").style.display="flex";});
+  drawStrategyBg();
+}
+function updateStratBar(){
+  if(!S)return;
+  const r=S.res;
+  $("stratBar").innerHTML="🌍 "+NATIONS[S.player].flag+NATIONS[S.player].name+" · "+stratDate()+" · 省份 "+playerProvCount()+
+    " · 💰資金"+Math.floor(r.money)+"萬 🔩鋼鐵"+Math.floor(r.steel*50)+"噸 🛢石油"+Math.floor(r.oil*1000)+"桶 🌾糧食"+Math.floor(r.food*80)+"噸 👥人力"+Math.floor(r.manpower*100).toLocaleString()+"人"+
+    (S.queue.length?" · 生產中 "+S.queue.length:"");
+}
+function renderStratPanel(){
+  const el=$("stratPanel");if(!S){return;}
+  el.style.display="block";
+  const p=S.selected!==null?provById(S.selected):null;
+  let html="";
+  if(p){
+    const mine=p.owner===S.player;
+    html+="<h3>"+(p.capital?"⭐":"")+p.name+" <small>"+NATIONS[p.owner].flag+NATIONS[p.owner].name+"</small></h3>"+
+      "<div style='font-size:13px;line-height:1.7'>駐軍 "+Math.round(p.garrison)+" · 地形 "+(MAP_TYPES[p.terrain]?MAP_TYPES[p.terrain].name:p.terrain)+
+      "<br>產出 💰"+p.res.money+" 🔩"+p.res.steel+" 🛢"+p.res.oil+" 🌾"+p.res.food+
+      "<br>建築 工廠Lv"+p.buildings.factory+" 機場Lv"+p.buildings.airport+" 要塞Lv"+p.buildings.fort+"</div>";
+    const myArmy=S.armies.find(a=>a.owner===S.player&&a.prov===p.id&&!a.target);
+    if(mine){
+      html+="<div class='campBtns'>"+Object.keys(UNIT_COST).map(k=>"<button data-produce='"+k+"'>"+UNIT_COST[k].label+"<small>💰"+UNIT_COST[k].money+"</small></button>").join("")+"</div>"+
+        "<div class='campBtns'><button data-build='factory'>🏭 工廠120</button><button data-build='airport'>🛫 機場100</button><button data-build='fort'>🏰 要塞80</button></div>";
+      const here=S.armies.filter(a=>a.owner===S.player&&a.prov===p.id);
+      for(const a of here)html+="<div style='font-size:13px'>🪖 "+(a.name||"部隊")+" · 兵力 "+(a.manpower||12000).toLocaleString()+"人 · "+(a.equip||equipFor(S.player,a.kind||"infantry",stratYear()))+" · 戰鬥力 "+Math.round(a.strength)+"</div>";
+      if(myArmy)html+="<div style='font-size:13px'>點其他省份調兵進攻/移動。將領："+(GENERALS[S.player]||"")+"</div>";
+    }else{
+      html+="<div style='font-size:13px'>點你有軍隊的省份，再點這裡調兵。</div>";
+    }
+  }else html+="<h3>🌍 大戰略</h3><div style='font-size:13px'>點省份看情報；點自己有軍隊的省，再點目標省調兵。</div>";
+  // 外交
+  html+="<div style='margin-top:8px;font-size:13px'><b>外交</b></div><div class='battleList'>";
+  for(const k of Object.keys(NATIONS)){
+    if(k===S.player||k==="neutral")continue;
+    const cnt=S.provs.filter(x=>x.owner===k).length;
+    const st=S.diplo[k]||"peace";
+    html+="<button data-diplo='"+k+"'>"+NATIONS[k].flag+" "+NATIONS[k].name+"（"+cnt+"省）· "+({war:"🔥交戰",peace:"和平",ally:"🤝同盟"})[st]+"<small>點一下切換：宣戰→停戰→結盟</small></button>";
+  }
+  html+="</div><div class='campBtns'><button id='stratPause'>"+(S.paused?"▶ 繼續":"⏸ 暫停")+"</button>"+
+    "<button id='stratSpeed'>⏩ "+S.speed+"x</button><button id='stratSave'>💾 存檔</button>"+
+    "<button id='stratMenu'>☰ 主選單</button></div>";
+  el.innerHTML=html;
+  el.querySelectorAll("[data-produce]").forEach(b=>b.addEventListener("click",()=>stratProduce(b.dataset.produce)));
+  el.querySelectorAll("[data-build]").forEach(b=>b.addEventListener("click",()=>stratBuild(b.dataset.build)));
+  el.querySelectorAll("[data-diplo]").forEach(b=>b.addEventListener("click",()=>{
+    const k=b.dataset.diplo,st=S.diplo[k]||"peace";
+    stratDiplo(k,st==="peace"?"war":st==="war"?"peace":"ally");
+  }));
+  $("stratPause").addEventListener("click",()=>{S.paused=!S.paused;renderStratPanel();});
+  $("stratSpeed").addEventListener("click",()=>{S.speed=S.speed===1?2:S.speed===2?4:1;renderStratPanel();});
+  $("stratSave").addEventListener("click",()=>{saveStrategy();stratLog("已存檔。");});
+  $("stratMenu").addEventListener("click",()=>{saveStrategy();$("strategyOverlay").style.display="none";$("overlay").style.display="flex";});
+}
+function stratCanvasSetup(){
+  const cv=$("stratCanvas");
+  const w=cv.clientWidth||844,h=cv.clientHeight||390;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=w*dpr;cv.height=h*dpr;cv._w=w;cv._h=h;cv._dpr=dpr;
+  try{stratCtx=cv.getContext("2d");}catch(e){stratCtx=null;}
+  if(!stratCtx)stratCtx=new Proxy({},{get:(t,p)=>(p in t?t[p]:function(){}),set:(t,p,v)=>(t[p]=v,true)});
+  return cv;
+}
+function drawStrategyBg(){
+  const cv=stratCanvasSetup();const c=stratCtx;
+  c.setTransform(cv._dpr,0,0,cv._dpr,0,0);
+  c.fillStyle="#274b63";c.fillRect(0,0,cv._w,cv._h);
+}
+function drawStrategy(){
+  if(!S){drawStrategyBg();return;}
+  const cv=stratCanvasSetup();const c=stratCtx;
+  const W=cv._w,H=cv._h;
+  c.setTransform(cv._dpr,0,0,cv._dpr,0,0);
+  c.fillStyle="#274b63";c.fillRect(0,0,W,H); // 海洋
+  const sx=W/STRAT_COLS,sy=H/STRAT_ROWS;
+  for(const p of S.provs){
+    c.beginPath();
+    p.poly.forEach((pt,i)=>{const x=pt[0]*sx,y=pt[1]*sy;i?c.lineTo(x,y):c.moveTo(x,y);});
+    c.closePath();
+    c.fillStyle=NATIONS[p.owner].color;c.globalAlpha=p.owner===S.player?0.95:0.78;c.fill();c.globalAlpha=1;
+    c.strokeStyle=S.selected===p.id?"#ffd76a":"rgba(10,20,30,.55)";
+    c.lineWidth=S.selected===p.id?3:1;c.stroke();
+    const cx=(p.c+0.5)*sx,cy=(p.r+0.5)*sy;
+    c.fillStyle="#fff";c.font="bold "+Math.max(10,Math.min(15,sx*0.24))+"px sans-serif";c.textAlign="center";
+    c.fillText((p.capital?"⭐":"")+p.name,cx,cy-2);
+    c.font=Math.max(9,Math.min(12,sx*0.2))+"px sans-serif";
+    c.fillText("🪖"+Math.round(p.garrison),cx,cy+13);
+  }
+  for(const a of S.armies){
+    const x=a.x*sx,y=a.y*sy;
+    c.beginPath();c.arc(x,y,13,0,7);c.fillStyle=a.owner===S.player?"#ffd76a":"#ff8a7a";c.fill();
+    c.strokeStyle="#10161d";c.lineWidth=2;c.stroke();
+    c.fillStyle="#10161d";c.font="bold 11px sans-serif";c.textAlign="center";
+    c.fillText(Math.round(a.strength),x,y+4);
+    if(a.target!==null&&a.target!==undefined){
+      c.beginPath();c.moveTo(x,y);c.lineTo(a.tx*sx,a.ty*sy);
+      c.strokeStyle="rgba(255,215,106,.8)";c.setLineDash([6,5]);c.stroke();c.setLineDash([]);
+    }
+  }
+}
+$("stratCanvas").addEventListener("pointerdown",e=>{
+  if(!S)return;ensureAudio();
+  const cv=$("stratCanvas"),r=cv.getBoundingClientRect();
+  const gx=(e.clientX-r.left)/r.width*STRAT_COLS,gy=(e.clientY-r.top)/r.height*STRAT_ROWS;
+  const p=S.provs.find(q=>gx>=q.c&&gx<q.c+1&&gy>=q.r&&gy<q.r+1);
+  if(!p)return;
+  // 已選自己有軍隊的省，點別省 = 調兵
+  if(S.selected!==null&&S.selected!==p.id){
+    const from=provById(S.selected);
+    const army=S.armies.find(a=>a.owner===S.player&&a.prov===from.id&&!a.target);
+    if(army&&from.owner===S.player){
+      if(p.owner!==S.player&&S.diplo[p.owner]==="ally"){stratLog("同盟省份不能進攻，先解除同盟。");return;}
+      if(p.owner!==S.player&&p.owner!=="neutral"&&S.diplo[p.owner]!=="war")stratDiplo(p.owner,"war");
+      stratMoveArmy(army,p);S.selected=p.id;renderStratPanel();drawStrategy();return;
+    }
+  }
+  S.selected=p.id;renderStratPanel();drawStrategy();
+});
+$("strategyBtn").addEventListener("click",()=>{ensureAudio();openStrategy(true);});
+setInterval(()=>{if(S&&$("strategyOverlay").style.display==="block")stratTick(0.25);},250);
+
+
 /* 自動檢查用介面 */
 window.__game = {
   get G() { return G; },
@@ -2110,7 +2551,10 @@ window.__game = {
   get bridges() { return bridges; },
   inRiver, blockedAt, moveToward, MAP_TYPES, WORLD,
   CAMPAIGNS, startCampaignBattle, campaignProgress, computeNextModifier, togglePanel,
-  get openPanel() { return openPanel; }
+  get openPanel() { return openPanel; },
+  NATIONS, newStrategy, stratTick, stratProduce, stratBuild, stratMoveArmy, stratBattleAuto,
+  stratDiplo, stratAITick, stratIncome, playerProvCount, enterTacticalBattle, saveStrategy, loadStrategy,
+  get S() { return S; }
 };
 </script>
 </body>
